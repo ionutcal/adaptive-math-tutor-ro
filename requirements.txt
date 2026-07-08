@@ -1,0 +1,27 @@
+# --- Web framework ---
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Werkzeug==3.1.6            # hash-uri de parole (pbkdf2)
+python-dotenv==1.2.1       # citirea .env
+
+# --- Baza de date (PostgreSQL) ---
+psycopg2-binary
+
+# --- AI: Gemini + RAG peste manuale ---
+google-genai==1.47.0       # generare exercitii, corectare, chat
+langchain-google-genai     # embeddings Gemini
+langchain-chroma           # vector store (ChromaDB)
+langchain-community        # PyPDFLoader (doar pentru backend/creeaza_manuale.py)
+langchain-text-splitters   # impartirea manualelor in fragmente
+pypdf                      # backend-ul PyPDFLoader
+
+# --- Procesare imagini (poze cu rezolvari / tabla de scris) ---
+Pillow==11.3.0
+pillow_heif==1.1.1         # optional: suport poze HEIC de pe iPhone
+
+# --- Doar pentru backend/simulare_bucla_adaptiva.py (figura din documentatie) ---
+numpy
+matplotlib
+
+# --- Doar pentru deployment in productie (nu e necesar local) ---
+gunicorn

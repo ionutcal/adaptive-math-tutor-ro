@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platformă Educațională</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* =====================================================================
+           DESIGN SYSTEM — Tokens
+           Toate culorile, spațierile, radiile și umbrele sunt definite aici.
+           Restul stilurilor folosesc doar variabilele de mai jos.
+           ===================================================================== */
+        :root {
+            /* Culori — bază */
+            --bg: #f1f5f9;
+            --bg-grad: radial-gradient(ellipse at top, #e0e7ff 0%, #f1f5f9 55%, #f8fafc 100%);
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --surface-3: #f1f5f9;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            /* Culori — semantice */
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #dbeafe;
+            --primary-ring: rgba(37, 99, 235, 0.18);
+
+            --accent: #0ea5e9;
+            --accent-soft: #e0f2fe;
+
+            --success: #059669;
+            --success-soft: #d1fae5;
+            --warning: #d97706;
+            --warning-soft: #fef3c7;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+
+            /* Text */
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-subtle: #94a3b8;
+            --text-inverse: #ffffff;
+
+            /* Tipografie */
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+            /* Spațiere */
+            --s-1: 4px;
+            --s-2: 8px;
+            --s-3: 12px;
+            --s-4: 16px;
+            --s-5: 20px;
+            --s-6: 24px;
+            --s-8: 32px;
+            --s-10: 40px;
+            --s-12: 48px;
+            --s-16: 64px;
+
+            /* Radii */
+            --r-sm: 8px;
+            --r-md: 12px;
+            --r-lg: 16px;
+            --r-xl: 20px;
+            --r-2xl: 24px;
+            --r-full: 9999px;
+
+            /* Umbre */
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.05), 0 10px 15px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 10px 20px rgba(15, 23, 42, 0.08), 0 20px 40px rgba(15, 23, 42, 0.1);
+            --shadow-focus: 0 0 0 4px var(--primary-ring);
+
+            /* Tranziții */
+            --t-fast: 140ms cubic-bezier(0.4, 0, 0.2, 1);
+            --t-med: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+            --t-slow: 380ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* =====================================================================
+           RESET & BAZE
+           ===================================================================== */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-grad);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: var(--s-5);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: -0.005em;
+        }
+
+        h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+        h1 { font-size: 32px; line-height: 1.15; }
+        h2 { font-size: 24px; line-height: 1.2; }
+        h3 { font-size: 18px; line-height: 1.3; }
+        p { line-height: 1.6; color: var(--text-muted); margin: 0 0 var(--s-3); }
+
+        /* Container principal */
+        .container {
+            background: var(--surface);
+            padding: var(--s-10);
+            border-radius: var(--r-2xl);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 920px;
+            height: fit-content;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        /* =====================================================================
+           BUTOANE
+           ===================================================================== */
+        button {
+            border: none;
+            padding: 14px 22px;
+            border-radius: var(--r-md);
+            cursor: pointer;
+            font-weight: 600;
+            font-family: var(--font);
+            transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast), color var(--t-fast);
+            width: 100%;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text-inverse);
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
+
+        /* btn-success folosit ca sinonim pentru btn-primary — păstrat pentru compatibilitate
+           cu codul existent. Vizual: identic cu primary, ca să avem un singur CTA. */
+        .btn-success {
+            background: var(--primary);
+            color: var(--text-inverse);
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+        }
+        .btn-success:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
+
+        .btn-secundar {
+            background: var(--surface-3);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .btn-secundar:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+
+        .btn-logout {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger-soft);
+            width: auto;
+            padding: 10px 18px;
+            font-size: 14px;
+        }
+        .btn-logout:hover { background: var(--danger-soft); }
+
+        /* =====================================================================
+           INPUTS
+           ===================================================================== */
+        .input-auth {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: var(--s-3);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r-md);
+            outline: none;
+            font-family: var(--font);
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 500;
+            font-size: 15px;
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+        .input-auth::placeholder { color: var(--text-subtle); font-weight: 400; }
+        .input-auth:hover { border-color: var(--border-strong); }
+        .input-auth:focus { border-color: var(--primary); box-shadow: var(--shadow-focus); }
+
+        textarea.input-auth { resize: vertical; min-height: 96px; line-height: 1.5; }
+
+        /* =====================================================================
+           LANDING SCREEN — Hero pentru utilizatori nelogați
+           ===================================================================== */
+        .landing-hero {
+            text-align: center;
+            padding: var(--s-8) var(--s-4) var(--s-6);
+        }
+        .landing-eyebrow {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            padding: 6px 14px;
+            border-radius: var(--r-full);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: var(--s-4);
+        }
+        .landing-titlu {
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.1;
+            margin: 0 0 var(--s-4);
+            background: linear-gradient(135deg, var(--text) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .landing-subtitlu {
+            font-size: 17px;
+            color: var(--text-muted);
+            max-width: 560px;
+            margin: 0 auto var(--s-8);
+            line-height: 1.6;
+        }
+        .landing-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--s-4);
+            margin: var(--s-8) 0;
+        }
+        .landing-feature {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: var(--s-6);
+            text-align: left;
+            transition: border-color var(--t-fast), transform var(--t-fast);
+        }
+        .landing-feature:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .landing-feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--r-md);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: var(--s-3);
+        }
+        .landing-feature h3 { margin: 0 0 var(--s-2); font-size: 16px; }
+        .landing-feature p { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+        .landing-cta {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--text-inverse);
+            padding: 14px 28px;
+            border-radius: var(--r-md);
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--t-fast);
+            border: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .landing-cta:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        /* =====================================================================
+           ECRAN AUTH — login/register cu spațiere mai aerată
+           ===================================================================== */
+        #ecran-auth { max-width: 420px; margin: 0 auto; padding: var(--s-4) 0; }
+        #ecran-auth h2 { font-size: 28px; margin-bottom: var(--s-2); text-align: center; }
+        #ecran-auth p { font-size: 14px; text-align: center; }
+
+        /* =====================================================================
+           HEADER PROFIL
+           ===================================================================== */
+        .header-profil {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--s-4);
+            padding-bottom: var(--s-6);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: var(--s-6);
+        }
+
+        /* Statistici elev — grid sub header */
+        .stats-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--s-3);
+            margin-top: var(--s-4);
+        }
+        .stat-mini {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: var(--s-3) var(--s-4);
+            text-align: center;
+        }
+        .stat-mini-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+        .stat-mini-val { font-size: 20px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+        /* =====================================================================
+           BARA PROGRES
+           ===================================================================== */
+        .bara-progres-container {
+            background: var(--surface-3);
+            height: 10px;
+            border-radius: var(--r-full);
+            margin: var(--s-3) 0;
+            overflow: hidden;
+            width: 100%;
+        }
+        .bara-progres-fill {
+            background: linear-gradient(90deg, var(--success) 0%, #34d399 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.1, 0.7, 0.3, 1);
+            border-radius: var(--r-full);
+        }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.85; } }
+        @keyframes loadingBar { 0% { background: var(--primary); } 100% { background: var(--success); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =====================================================================
+           CARDURI MOD (Săptămânal, Liber, Carieră, Examen, Tema)
+           ===================================================================== */
+        .sectiune-start {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--s-4);
+            margin-top: var(--s-5);
+            width: 100%;
+        }
+        .card-mod {
+            background: var(--surface);
+            padding: var(--s-6) var(--s-4);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: transform var(--t-med), box-shadow var(--t-med), border-color var(--t-med);
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--s-2);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-mod::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--t-med);
+        }
+        .card-mod:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+        .card-mod:hover::before { transform: scaleX(1); }
+        .card-mod div[style*="font-size: 38px"],
+        .card-mod .emoji { font-size: 32px; margin-bottom: var(--s-1); }
+        .card-mod strong { font-size: 15px; color: var(--text); font-weight: 700; }
+        .card-mod small { font-size: 12px; color: var(--text-subtle); font-weight: 500; }
+
+        /* Card evidențiat pentru Problema Săptămânii */
+        .card-special { border-color: var(--warning); background: var(--warning-soft); }
+        .card-special::before { background: var(--warning); }
+        .card-special:hover { border-color: var(--warning); }
+
+        /* =====================================================================
+           AFIȘAJ ECUAȚIE
+           ===================================================================== */
+        #afisaj-ecuatie {
+            font-size: clamp(18px, 2.5vw, 24px);
+            margin: var(--s-6) 0;
+            padding: var(--s-12) var(--s-5) var(--s-10);
+            line-height: 1.7;
+            background: var(--surface-2);
+            border-radius: var(--r-xl);
+            text-align: center;
+            border: 1.5px dashed var(--border-strong);
+            color: var(--text);
+            position: relative;
+            overflow-wrap: anywhere;
+            animation: fadeInUp var(--t-slow) ease;
+        }
+        .container-scroll-ecuatie {
+            overflow-x: auto;
+            width: 100%;
+            padding-bottom: 8px;
+        }
+        #text-ecuatie {
+            display: block;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+        #text-ecuatie .katex-display,
+        #text-ecuatie .katex,
+        #text-ecuatie .katex-html {
+            white-space: normal !important;
+            max-width: 100%;
+        }
+
+        .eticheta-nivel {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--text-inverse);
+            padding: 6px 16px;
+            border-radius: var(--r-full);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 10;
+        }
+
+        /* =====================================================================
+           BADGE-URI ȘI BARA DE TEST
+           ===================================================================== */
+        .badge-nota {
+            display: inline-flex;
+            align-items: center;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: var(--r-sm);
+            margin: 3px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-test {
+            background: linear-gradient(135deg, var(--text) 0%, #1e293b 100%);
+            color: var(--text-inverse);
+            padding: var(--s-3) var(--s-4);
+            border-radius: var(--r-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: var(--s-4);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-bulina {
+            background: var(--surface-3);
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: transform var(--t-fast), background var(--t-fast);
+        }
+        .nav-bulina:hover { transform: scale(1.08); }
+
+        /* =====================================================================
+           TABEL ADMIN (PROFESOR)
+           ===================================================================== */
+        .tabel-admin {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--s-5);
+            background: var(--surface);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .tabel-admin th {
+            background: var(--surface-2);
+            color: var(--text-muted);
+            padding: var(--s-4);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+        }
+        .tabel-admin td {
+            padding: var(--s-4);
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text);
+        }
+        .tabel-admin tr:last-child td { border-bottom: none; }
+        .tabel-admin tr:hover td { background: var(--surface-2); }
+
+        /* =====================================================================
+           CHAT WIDGET
+           ===================================================================== */
+        .chat-widget { position: fixed; bottom: 24px; right: 24px; z-index: 1000; }
+        .chat-fereastra {
+            width: 360px;
+            height: 480px;
+            background: var(--surface);
+            border-radius: var(--r-xl);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            transform-origin: bottom right;
+            transition: transform var(--t-med), opacity var(--t-med);
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+            border: 1px solid var(--border);
+        }
+        .mesaj-ai {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            background: var(--surface-2);
+            color: var(--text);
+            align-self: flex-start;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            line-height: 1.5;
+        }
+        .mesaj-elev {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            background: var(--primary);
+            color: var(--text-inverse);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            line-height: 1.5;
+        }
+
+        /* =====================================================================
+           FEEDBACK AI
+           ===================================================================== */
+        #mesaj-feedback {
+            margin-top: var(--s-5);
+            padding: var(--s-5) var(--s-6);
+            border-radius: var(--r-lg);
+            display: none;
+            font-size: 15px;
+            animation: fadeInUp var(--t-med) ease;
+        }
+        #mesaj-feedback h3 { margin-top: 0; margin-bottom: var(--s-2); font-size: 18px; }
+        #mesaj-feedback p { margin: 0; line-height: 1.6; color: inherit; }
+
+        /* =====================================================================
+           WHITEBOARD
+           ===================================================================== */
+        #whiteboard-container {
+            margin-top: var(--s-3);
+            border: 1.5px solid var(--primary);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            display: none;
+            background: white;
+        }
+        canvas { cursor: crosshair; touch-action: none; background: white; }
+
+        /* =====================================================================
+           SCROLLBAR
+           ===================================================================== */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--r-full); border: 2px solid transparent; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); background-clip: padding-box; border: 2px solid transparent; }
+
+        /* =====================================================================
+           RESPONSIVE
+           ===================================================================== */
+        @media (max-width: 720px) {
+            body { padding: var(--s-3); }
+            .container { padding: var(--s-6); }
+            .stats-mini-grid { grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+            .stat-mini { padding: var(--s-2) var(--s-3); }
+            .header-profil { flex-direction: column; }
+            h1 { font-size: 26px; }
+            h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body onload="verificaStatus()">
+
+<div class="container">
+    <!-- LANDING SCREEN — primul ecran pentru utilizatorii nelogați -->
+    <div id="ecran-landing" style="display:none;">
+        <div class="landing-hero">
+            <span class="landing-eyebrow">Platformă educațională · Matematică</span>
+            <h1 class="landing-titlu">Învață matematica<br>în ritmul tău</h1>
+            <p class="landing-subtitlu">
+                Tutor virtual pentru elevii de gimnaziu (clasele 4–8). Exerciții generate dinamic,
+                corectate automat și ajustate la nivelul tău. Cu feedback inteligent și urmărire
+                de către profesor.
+            </p>
+            <button class="landing-cta" onclick="afiseazaEcran('ecran-auth'); schimbaAutentificare('login');">
+                Intră în cont →
+            </button>
+        </div>
+
+        <div class="landing-features">
+            <div class="landing-feature">
+                <div class="landing-feature-icon">∑</div>
+                <h3>Exerciții pe măsura ta</h3>
+                <p>Algoritmul ajustează dificultatea după nivelul tău real, pe trei axe: aritmetică, algebră și geometrie.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon">AI</div>
+                <h3>Corectare inteligentă</h3>
+                <p>Trimite răspunsul în text, ca poză sau desen pe tablă. Primești feedback și indicii fără să-ți dăm soluția.</p>
+            </div>
+            <div class="landing-feature">
+                <div class="landing-feature-icon">✓</div>
+                <h3>Pentru profesori</h3>
+                <p>Profesorii pot urmări evoluția fiecărui elev, vedea lacunele identificate automat și acorda note oficiale.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--border);">
+            <p style="font-size: 13px; color: var(--text-subtle); margin: 0;">
+                Proiect de diplomă · Tutor Virtual pentru gimnaziu
+            </p>
+        </div>
+    </div>
+
+    <div id="ecran-auth" style="display:none; text-align: center;">
+        <h2 id="auth-titlu">Bun venit</h2>
+        <p style="margin-bottom: var(--s-6); color: var(--text-muted); font-size: 14px;">Introdu datele tale pentru a continua</p>
+        <div id="form-login">
+            <input type="text" id="login-username" class="input-auth" placeholder="Utilizator">
+            <input type="password" id="login-parola" class="input-auth" placeholder="Parolă">
+            <button class="btn-primary" onclick="logare()">Intră în cont</button>
+            <div id="eroare-login" style="color: var(--danger); margin-top: var(--s-4); font-weight: 600; font-size: 14px;"></div>
+            <p style="text-align:center; margin-top: var(--s-5); font-size: 14px;">Nu ai cont? <span style="color: var(--primary); cursor:pointer; font-weight:600;" onclick="schimbaAutentificare('register')">Creează unul</span></p>
+        </div>
+        <div id="form-register" style="display:none;">
+            <input type="text" id="reg-username" class="input-auth" placeholder="Username nou">
+            <input type="text" id="reg-nume" class="input-auth" placeholder="Nume complet">
+            <input type="password" id="reg-parola" class="input-auth" placeholder="Alege Parolă">
+            
+            <div id="grup-clasa" style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <select id="reg-clasa" class="input-auth" style="margin-bottom: 0;">
+                    <option value="" disabled selected hidden>Alege Clasa...</option>
+                    <option value="4">Până în a 4-a</option>
+                    <option value="5">Clasa a 5-a</option>
+                    <option value="6">Clasa a 6-a</option>
+                    <option value="7">Clasa a 7-a</option>
+                    <option value="8">Clasa a 8-a</option>
+                </select>
+                
+                <select id="reg-litera" class="input-auth" style="margin-bottom: 0; width: 30%;">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                </select>
+            </div>
+
+            <label style="display: block; text-align: left; margin-bottom: 15px; color: #4a5568; font-weight: bold; cursor: pointer;">
+                <input type="checkbox" id="reg-este-profesor" style="margin-right: 10px;"> Creez cont de Profesor
+            </label>
+
+            <button class="btn-success" onclick="inregistrare()">Creează contul</button>
+            <div id="eroare-reg" style="color: var(--danger); margin-top: var(--s-4); font-weight: 600; font-size: 14px;"></div>
+            <p style="text-align:center; cursor:pointer; color: var(--primary); font-weight: 600; margin-top: var(--s-4); font-size: 14px;" onclick="schimbaAutentificare('login')">← Înapoi la conectare</p>
+        </div>
+    </div>
+
+    <div id="ecran-diagnostic" style="display: none; text-align: center; padding: var(--s-6) 0;">
+        <div style="font-size: 56px; margin-bottom: var(--s-4);">🎯</div>
+        <h2 style="margin-bottom: var(--s-3);">Să-ți aflăm nivelul</h2>
+        <p style="color: var(--text-muted); font-size: 16px; max-width: 480px; margin: 0 auto var(--s-8);">Vei primi 9 probleme cu dificultate variabilă, strict până la nivelul clasei tale.<br>Pe baza răspunsurilor, îți vom calibra punctul de plecare.</p>
+
+        <button class="btn-primary" id="btn-start-diag" onclick="startDiagnostic()" style="padding: 14px 32px; width: auto; margin-bottom: var(--s-3);">Începe testul de început</button>
+        <br>
+        <button class="btn-secundar" onclick="sariDiagnostic()" style="width: auto; margin-bottom: var(--s-5); font-size: 14px;">Sar peste test (încep de la 0)</button>
+        <br>
+        <button onclick="delogare()" style="width: auto; font-size: 14px; border: none; background: transparent; color: var(--danger); padding: 8px 16px; cursor: pointer; font-weight: 500;">Deconectare</button>
+    </div>
+
+    <div id="ecran-corectare" style="display: none; text-align: center; padding: var(--s-12) 0;">
+        <div style="font-size: 52px; margin-bottom: var(--s-5); animation: pulse 2s infinite;">⏳</div>
+        <h2 style="margin-bottom: var(--s-3);">Răspunsurile sunt evaluate</h2>
+        <p style="color: var(--text-muted); font-size: 15px; max-width: 420px; margin: 0 auto;">AI-ul citește și verifică fiecare exercițiu.<br>Procesul poate dura câteva minute.</p>
+        <div class="bara-progres-container" style="width: 50%; margin: var(--s-8) auto;"><div class="bara-progres-fill" style="width: 100%; animation: loadingBar 2s infinite alternate;"></div></div>
+        <button onclick="forteazaDeblocare()" class="btn-logout" style="margin-top: var(--s-5);">S-a blocat? Anulează</button>
+    </div>
+
+    <div id="ecran-elev" style="display:none;">
+        <div id="header-elev" class="header-profil" style="flex-direction: column; gap: var(--s-4);">
+            <!-- Rândul de primire: poză, nume, clasa, notă, butoane.
+                 Se ascunde în timpul testelor ca elevul să se concentreze. -->
+            <div id="zona-primire" style="display: flex; align-items: flex-start; width: 100%; gap: var(--s-4);">
+                <img id="afisaj-poza" src="" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: none; border: 2px solid var(--primary-soft);">
+                <div style="flex:1; min-width: 0;">
+                    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Bine ai revenit,</div>
+                    <div style="font-size: 22px; font-weight: 700; color: var(--text); margin-top: 2px;"><span id="afisaj-nume"></span></div>
+                    <div style="margin-top: var(--s-3); font-size: 13px; color: var(--text-muted); display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center;">
+                        <span id="afisaj-clasa" style="background: var(--primary-soft); color: var(--primary-dark); padding: 4px 10px; border-radius: var(--r-full); font-weight: 600; font-size: 12px; letter-spacing: 0.02em;">Clasa a 8-a A</span>
+                        <span>Notă estimată <strong style="color: var(--primary); font-weight: 700;"><span id="afisaj-nota-finala">1</span></strong></span>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="btn-secundar" onclick="deschideSetari()" style="padding: 8px 15px; font-size: 14px;">⚙️ Setări</button>
+                    <button class="btn-logout" onclick="delogare()" style="padding: 8px 15px;">Deconectare</button>
+                </div>
+            </div>
+
+            <!-- Zona de focus: progres global + cele 3 macro-categorii.
+                 Rămâne vizibilă și în timpul testelor. -->
+            <div id="zona-focus" style="width: 100%;">
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: var(--s-1); display: flex; justify-content: space-between; align-items: center;">
+                    <span>Progres global</span>
+                    <strong style="color: var(--success); font-weight: 700; font-size: 14px;"><span id="afisaj-progres-text">0%</span></strong>
+                </div>
+                <div class="bara-progres-container" style="margin: 0 0 var(--s-4) 0;"><div id="bara-progres-global" class="bara-progres-fill"></div></div>
+                <div class="stats-mini-grid">
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Aritmetică</div>
+                        <div class="stat-mini-val"><span id="prog-ari">0</span>%</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Algebră</div>
+                        <div class="stat-mini-val"><span id="prog-alg">0</span>%</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Geometrie</div>
+                        <div class="stat-mini-val"><span id="prog-geo">0</span>%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista notelor — apare doar în meniul principal, ascuns în timpul testelor -->
+            <div id="lista-note" style="margin-top: var(--s-1); width: 100%;"></div>
+        </div>
+
+        <button id="btn-istoric" class="btn-secundar" style="width: 100%; margin-bottom: 20px;" onclick="toggleIstoricElev('istoric-elev-container')">📜 Istoric Exerciții Lucrate</button>
+        <div id="istoric-elev-container" style="display: none; margin-bottom: 20px;">
+            <div id="lista-istoric-elev">Se încarcă...</div>
+        </div>
+
+        <div id="ecran-start" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+            <div style="text-align: center; margin-bottom: var(--s-5); width: 100%;">
+                <h2 style="margin: var(--s-2) 0;">Alege modul de învățare</h2>
+                <p style="color: var(--text-muted); margin: 0;">Selectează cum vrei să te antrenezi astăzi</p>
+            </div>
+
+            <div class="sectiune-start">
+                <div class="card-mod card-special" onclick="pornesteProblemaSaptamanii()">
+                    <div class="emoji">🔥</div>
+                    <strong>Săptămânal</strong>
+                    <small>Bonus uriaș</small>
+                </div>
+                <div class="card-mod" onclick="pornesteMod('freestyle')">
+                    <div class="emoji">🧘</div>
+                    <strong>Antrenament</strong>
+                    <small>Alegi tu nivelul</small>
+                </div>
+                <div class="card-mod" onclick="pornesteMod('competitiv')">
+                    <div class="emoji">🏆</div>
+                    <strong>Carieră</strong>
+                    <small>Crești competența</small>
+                </div>
+                <div class="card-mod" onclick="pornesteMod('test_fulger')">
+                    <div class="emoji">⏳</div>
+                    <strong>Examen</strong>
+                    <small>Cu cronometru</small>
+                </div>
+                <div class="card-mod" onclick="pornesteMod('tema')">
+                    <div class="emoji">📸</div>
+                    <strong>Tema Mea</strong>
+                    <small>Scanează/Scrie</small>
+                </div>
+            </div>
+        </div>
+
+        <div id="ecran-principal" style="display:none;">
+            <button onclick="inapoiLaStart()" id="btn-abandon" class="btn-secundar" style="width:auto; margin-bottom:15px; font-size: 16px; padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px;">
+                <span>⬅️</span> Înapoi la Meniu
+            </button>
+            <h2 id="titlu-mod" style="margin-top: 0; color: #1a365d;">Mod Activ</h2>
+
+            <div id="descriere-mod" style="display:none; background: #f7fafc; padding: 12px 16px; margin-bottom: 18px; border-radius: 10px; color: #4a5568; font-size: 14px; line-height: 1.55;"></div>
+
+            <div id="setup-test" style="display:none; margin-bottom: 15px; padding: 20px; background: #edf2f7; border-radius: 15px; text-align: center;">
+                <div id="status-test-pauza" style="display:none; margin-bottom: 20px; padding: 15px; background: #fff5f5; border: 2px dashed #fc8181; border-radius: 10px;">
+                    <p style="margin:0; font-weight: bold; color: #c53030;">⚠️ Ai un examen început și neterminat!</p>
+                    <button class="btn-success" onclick="continuaExamenul()" style="margin-top:10px; width: auto; padding: 10px 25px;">▶️ Continuă Examenul Curent</button>
+                    <p style="font-size: 12px; color: #718096; margin-top: 5px;">Sau generează unul nou mai jos (cel vechi se va pierde):</p>
+                </div>
+
+                <label style="font-weight: 700; color: #4a5568;">Alege numărul de exerciții:</label>
+                <select id="nr-exercitii" class="input-auth" style="margin-top: 5px; margin-bottom: 15px;">
+                    <option value="5">5 Exerciții</option>
+                    <option value="15">15 Exerciții</option>
+                </select>
+                
+                <label style="margin-top: 15px; display: block; font-weight: 700; color: #4a5568;">Alege Categoria:</label>
+                <select id="materie-test" class="input-auth" style="margin-top: 5px; margin-bottom: 15px;">
+                    <option value="macro_toate">🎲 Mixt (Din toată materia clasei tale)</option>
+                    <option value="macro_aritmetica">➕ Aritmetică</option>
+                    <option value="macro_algebra">📈 Algebră</option>
+                    <option value="macro_geometrie">📐 Geometrie</option>
+                </select>
+
+                <button class="btn-primary" onclick="genereazaTestBatch()">🚀 Generează Examen Nou</button>
+            </div>
+
+            <div id="setup-freestyle" style="display:none; margin-bottom: 15px;">
+                <label style="font-weight: 700; color: #4a5568;">Alege Dificultatea:</label>
+                <select id="nivel-freestyle" class="input-auth" style="margin-top: 5px;">
+                    <option value="1">⭐ Nivel 1 (Ușor)</option>
+                    <option value="2">⭐⭐ Nivel 2 (Mediu)</option>
+                    <option value="3">⭐⭐⭐ Nivel 3 (Greu)</option>
+                </select>
+            </div>
+            <!-- NOU: Meniul pentru rezolvat Teme din poze -->
+            <div id="setup-tema" style="display:none; margin-bottom: 15px; padding: 20px; background: #edf2f7; border-radius: 15px;">
+                <label style="font-weight: 700; color: #4a5568;">Scrie ecuația manual (text) sau încarcă o poză cu ea:</label>
+                <input type="text" id="tema-text" class="input-auth" style="margin-top: 5px;" placeholder="Ex: 2x + 5 = 15">
+                <p style="text-align: center; margin: 10px 0; font-weight: 800; color: #a0aec0;">SAU</p>
+                <input type="file" id="tema-poza" class="input-auth" accept="image/png, image/jpeg, .heic">
+                <button class="btn-primary" id="btn-incarca-tema" onclick="incarcaTema()">✅ Încarcă Tema</button>
+            </div>
+
+            <div id="tabs-intrare" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <select id="tip-exercitiu" class="input-auth" style="margin-bottom: 0;">
+                    <option value="aleatoriu">🎲 Surprinde-mă! (Mixt)</option>
+                    <optgroup label="Aritmetică (Clasele 1-5)">
+                        <option value="macro_aritmetica">🎲 Toată Aritmetica</option>
+                        <option value="adunare_scadere">Adunare și Scădere</option>
+                        <option value="inmultire_impartire">Înmulțire și Împărțire</option>
+                        <option value="ordinea_op">Ordinea Operațiilor</option>
+                        <option value="unitati_masura">Unități de Măsură</option>
+                        <option value="probleme_text">Probleme Logică</option>
+                    </optgroup>
+                    <optgroup label="Algebră (Clasele 5-8)">
+                        <option value="macro_algebra">🎲 Toată Algebra</option>
+                        <option value="fractii_ordinare">Fracții Ordinare</option>
+                        <option value="fractii_zecimale">Fracții Zecimale</option>
+                        <option value="divizibilitate">Divizibilitate</option>
+                        <option value="medii">Medii (Aritmetică/Geometrică)</option>
+                        <option value="procente_proportii">Procente și Proporții</option>
+                        <option value="intregi">Numere Întregi</option>
+                        <option value="puteri">Puteri</option>
+                        <option value="radicale">Radicali</option>
+                        <option value="modul">Modul (Valoare absolută)</option>
+                        <option value="calcul_algebric">Calcul Algebric</option>
+                        <option value="grad1">Ecuații Grad 1</option>
+                        <option value="inecuatii">Inecuații</option>
+                        <option value="sisteme">Sisteme de Ecuații</option>
+                        <option value="grad2">Ecuații Grad 2</option>
+                        <option value="functii">Funcții</option>
+                        <option value="probabilitati">Probabilități</option>
+                    </optgroup>
+                    <optgroup label="Geometrie (Clasele 5-8)">
+                        <option value="macro_geometrie">🎲 Toată Geometria</option>
+                        <option value="geometrie_plana">Geometrie Plană (Arii și Perimetre)</option>
+                        <option value="triunghi_patrulater">Triunghi și Patrulatere</option>
+                        <option value="cercuri">Cercuri</option>
+                        <option value="pitagora_trigo">Pitagora și Trigonometrie</option>
+                        <option value="trigonometrie">Trigonometrie Avansată</option>
+                        <option value="geometrie_spatiu">Geometrie în Spațiu</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <button class="btn-primary" id="btn-genereaza" onclick="obtineEcuatie()">Generează Exercițiu</button>
+
+            <div id="bara-test" class="status-test" style="display:none; align-items:center;">
+                <span id="test-info">Întrebarea 1/5</span>
+                <div id="test-indicators" style="display:flex; gap:5px; flex-wrap: wrap;"></div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="test-timer" style="font-variant-numeric: tabular-nums; font-family: monospace; font-size: 18px; display:none; font-weight: bold;">00:00</span>
+                    <button id="btn-pauza" onclick="togglePauzaTest()" style="background: white; color: #fc8181; padding: 5px 10px; border-radius: 8px; font-size: 14px; width: auto; display:none;">⏸️ Pauză</button>
+                </div>
+            </div>
+
+            <div id="afisaj-ecuatie" style="display:none;">
+                <div id="eticheta-nivel" class="eticheta-nivel">⭐ Nivel 1</div>
+                <div class="container-scroll-ecuatie"><span id="text-ecuatie"></span></div>
+            </div>
+
+            <div id="zona-solutie" style="display:none; margin-top:20px;">
+                <div id="tabs-metode-solutie" style="display:flex; gap:10px; margin-bottom:10px;">
+                    <button style="background:#edf2f7; color:#4a5568;" onclick="comutaSursa('text')">✍️ Scriu</button>
+                    <button style="background:#edf2f7; color:#4a5568;" onclick="comutaSursa('poza')">📷 Poză</button>
+                    <button style="background:#edf2f7; color:#4a5568;" onclick="comutaSursa('tabla')">📝 Tablă de scris</button>
+                </div>
+                
+                <div id="input-text"><textarea id="sol-text" class="input-auth" style="height:100px;" placeholder="Scrie rezolvarea sau răspunsul final aici..."></textarea></div>
+                <div id="input-poza" style="display:none;">
+                    <input type="file" id="sol-file" class="input-auth" accept="image/png, image/jpeg, .heic">
+                    <div id="mesaj-poza-salvata" style="color:#43e97b; font-weight:bold; display:none; margin-bottom:10px;"></div>
+                </div>
+
+                <div id="whiteboard-container" style="display: none; margin-bottom: 20px; border: 2px solid #667eea; border-radius: 15px; overflow: hidden; background: white;">
+                    <div style="padding: 10px; background: #667eea; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <button onclick="clearCanvas()" style="width:auto; padding: 5px 12px; background:#fc8181; color:white; font-size:13px; font-weight: bold; border-radius: 8px;">🗑️ Șterge tot</button>
+                        <button id="btn-creion" onclick="setEraser(false)" style="width:auto; padding: 5px 12px; background:white; color:black; font-size:13px; font-weight: bold; border-radius: 8px;">✏️ Creion</button>
+                        <button id="btn-guma" onclick="setEraser(true)" style="width:auto; padding: 5px 12px; background:#edf2f7; color:#4a5568; font-size:13px; font-weight: bold; border-radius: 8px;">🧹 Gumă</button>
+                    </div>
+                    <canvas id="whiteboard" style="cursor: crosshair; touch-action: none; background: white; width: 100%;"></canvas>
+                </div>
+                
+                <button class="btn-success" id="btn-verifica" onclick="trimiteSolutie()">✅ Verifică Răspunsul</button>
+                
+                <!-- FEEDBACK AI INLINE -->
+                <div id="mesaj-feedback"></div>
+                <button id="btn-urmatorul" class="btn-primary" style="display:none; margin-top: 15px;" onclick="urmatorulExercitiu()">➡️ Următoarea Problemă</button>
+
+                <div id="nav-test-buttons" style="display:none; justify-content: space-between; margin-top: 10px; gap:15px;">
+                    <button class="btn-secundar" onclick="navigareTest(-1)">⬅️ Precedenta</button>
+                    <button class="btn-primary" onclick="navigareTest(1)">Următoarea ➡️</button>
+                </div>
+                <button id="btn-finalizare-test" class="btn-logout" style="width: 100%; margin-top: 15px; display: none; padding: 15px; font-size: 18px;" onclick="finalizeazaTestBatch()">🚩 Finalizează Răspunsurile</button>
+            </div>
+
+            <div id="rezultat-examen" style="display:none; text-align:center; padding: 40px; background: #f0fff4; border-radius: 20px; border: 3px solid #43e97b; margin-top: 20px;">
+                <div id="rezultat-vizibil" style="display: none;">
+                    <h2 id="final-scor">Scor: 0/0</h2>
+                    <h1 id="final-nota" style="color:#667eea; font-size: 30px; margin-bottom: 20px;">Nota 1</h1>
+                    <button class="btn-primary" onclick="inapoiLaStart()">Înapoi la Meniu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECRAN PROFESOR -->
+    <div id="ecran-profesor" style="display: none;">
+
+        <div class="header-profil">
+            <img id="prof-afisaj-poza" src="" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-right: var(--s-4); display: none; border: 2px solid var(--primary-soft);">
+            <div style="flex:1; min-width: 0;">
+                <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Bună ziua,</div>
+                <div style="font-size: 22px; font-weight: 700; color: var(--text); margin-top: 2px;">prof. <span id="prof-afisaj-nume"></span></div>
+                <div style="margin-top: var(--s-1); font-size: 13px; font-weight: 500; color: var(--text-subtle);">Panou de administrare</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button class="btn-secundar" onclick="deschideSetari()" style="padding: 8px 15px; font-size: 14px;">⚙️ Setări Profil</button>
+                <button class="btn-secundar" onclick="deschideGestionareClase()" style="padding: 8px 15px; font-size: 14px;">Setări Clase</button>
+                <button class="btn-logout" onclick="delogare()" style="padding: 8px 15px;">Deconectare</button>
+            </div>
+        </div>
+
+        <div id="prof-lista">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="margin: 0; color: #1a365d;">Catalogul Clasei</h2>
+            </div>
+            <div id="sumar-lacune-clasa"></div>
+            <div style="overflow-x: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-radius: 20px;">
+                <table class="tabel-admin" id="tabel-elevi"></table>
+            </div>
+        </div>
+    
+        
+
+        <div id="prof-dosar" style="display: none;">
+            <button class="btn-secundar" onclick="inchideDosar()" style="width:auto; padding: 8px 16px; font-size: 13px;">← Înapoi la catalog</button>
+
+            <div style="display: flex; align-items: center; gap: var(--s-5); margin-top: var(--s-5); margin-bottom: var(--s-6);">
+                <img id="dosar-poza" src="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-soft); display: none;">
+                <div>
+                    <h2 style="margin: 0; font-size: 22px;">Dosar elev: <span id="dosar-nume" style="color: var(--primary);"></span></h2>
+                    <span id="dosar-clasa" style="font-size: 12px; background: var(--surface-3); color: var(--text-muted); padding: 4px 10px; border-radius: var(--r-full); font-weight: 600; margin-top: var(--s-2); display: inline-block; letter-spacing: 0.02em;"></span>
+                </div>
+            </div>
+            
+            <div style="background: white; padding: 25px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #edf2f7;">
+                <div style="font-weight: 800; font-size: 18px; margin-bottom: 10px;">Progres Global: <span id="dosar-progres" style="color: #43e97b;"></span>% | Nota Estimată: <span id="dosar-nota-finala" style="color: #667eea;"></span></div>
+                <div class="bara-progres-container" style="height: 18px;"><div id="dosar-bara" class="bara-progres-fill"></div></div>
+            </div>
+            <div id="dosar-alerte-lacune" style="display: none; background: #fff5f5; border-left: 5px solid #fc8181; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0; color: #c53030; display: flex; align-items: center; gap: 8px;">Alerte Sistem</h3>
+                <ul id="lista-lacune" style="margin: 0; padding-left: 20px; color: #742a2a; font-weight: 600;"></ul>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px;">
+                <div style="flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 20px; border: 1px solid #edf2f7; text-align: center;">
+                    <h3 style="margin-top: 0; color: #1a365d;">Competențe pe Capitole</h3>
+                    <div style="position: relative; height: 250px; width: 100%; display: flex; justify-content: center;">
+                        <canvas id="graficRadar"></canvas>
+                    </div>
+                </div>
+
+                <div style="flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 20px; border: 1px solid #edf2f7; text-align: center;">
+                    <h3 style="margin-top: 0; color: #1a365d;">📈 Evoluția Notelor</h3>
+                    <div style="position: relative; height: 250px; width: 100%;">
+                        <canvas id="graficLiniar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #f0fff4; padding: 20px; border-radius: 20px; border: 2px solid #43e97b; margin-bottom: 20px;">
+                <h3 style="margin-top: 0; color: #276749;">Pune o notă oficială</h3>
+                <div style="display: flex; gap: 15px;">
+                    <select id="dosar-materie" class="input-auth" style="margin-bottom:0; flex-grow: 1;">
+                        <option value="[Prof] Aritmetică">[Prof] Aritmetică</option>
+                        <option value="[Prof] Algebră">[Prof] Algebră</option>
+                        <option value="[Prof] Geometrie">[Prof] Geometrie</option>
+                    </select>
+                    <input type="number" id="dosar-valoare" class="input-auth" style="margin-bottom:0; width: 100px;" min="1" max="10" placeholder="Notă">
+                    <button class="btn-success" style="width: auto;" onclick="salveazaNota()">Adaugă</button>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 10px;">📖 Notele Elevului</h3>
+            <div id="dosar-note-lista" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">Se încarcă...</div>
+            
+            <h3 style="margin-bottom: 10px;">📚 Istoric Complet</h3>
+            <div id="dosar-istoric-lista">Se încarcă...</div>
+        </div>
+    </div>
+</div>
+
+<div class="chat-widget" id="widget-chatbot" style="display: none;">
+    <div class="chat-fereastra" id="chat-fereastra">
+        <div style="background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%); color: white; padding: 15px 20px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; font-size: 18px;">
+            <span>Chat</span>
+            <button onclick="toggleChat()" style="background: transparent; border: none; color: white; cursor: pointer; font-size: 22px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0;">✖</button>
+        </div>
+        <div id="chat-mesaje" style="flex-grow: 1; padding: 15px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 12px;">
+            <div class="mesaj-ai">Salut! Ai nevoie de ajutor la un exercițiu? Întreabă-mă! 🧠</div>
+        </div>
+        <div style="display: flex; padding: 15px; background: white; border-top: 1px solid #edf2f7; align-items: center;">
+            <input type="text" id="chat-input" placeholder="Întreabă ceva..." onkeypress="dacaApasEnter(event)" style="flex-grow: 1; border: 2px solid #e2e8f0; padding: 12px 16px; border-radius: 50px; outline: none; background: #f8fafc; font-weight: 600;">
+            <button onclick="trimiteMesajChat()" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border: none; border-radius: 50%; width: 45px; height: 45px; min-width: 45px; margin-left: 10px; cursor: pointer; color: #1a365d; font-size: 18px; display: flex; align-items: center; justify-content: center; padding: 0; padding-left: 2px; padding-top: 2px;">➤</button>
+        </div>
+    </div>
+    <button onclick="toggleChat()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 30px; cursor: pointer; box-shadow: 0 8px 25px rgba(102,126,234,0.4); display: flex; align-items: center; justify-content: center;">💬</button>
+</div>
+
+    <div id="modal-pauza" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:20px; text-align:center; max-width:400px; width:90%; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
+            <h3 style="margin-top:0; color:#1a365d; font-size: 22px;">Test în desfășurare ⏳</h3>
+            <p style="color:#4a5568; margin-bottom:25px; line-height: 1.5;">Ai un test activ! Dorești să îl pui pe pauză și să revii mai târziu sau îl anulezi definitiv?</p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <button class="btn-primary" onclick="aplicaDecizieModal('pauza')">⏸️ Pune pe Pauză</button>
+                <button class="btn-secundar" style="background:#fff5f5; color:#c53030; border:2px solid #fc8181;" onclick="aplicaDecizieModal('abandon')">❌ Abandonează Testul</button>
+                <button class="btn-secundar" onclick="aplicaDecizieModal('anuleaza')">⬅️ Întoarce-te la test</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mesaj" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:20px; text-align:center; max-width:400px; width:90%; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
+            <div id="mesaj-icon" style="font-size: 50px; margin-bottom: 15px;">🌟</div>
+            <h3 id="mesaj-titlu" style="margin-top:0; color:#1a365d; font-size: 22px;">Titlu Mesaj</h3>
+            <p id="mesaj-corp" style="color:#4a5568; margin-bottom:25px; line-height: 1.5;">Conținutul mesajului aici.</p>
+            <button class="btn-primary" onclick="document.getElementById('modal-mesaj').style.display='none'">Am înțeles</button>
+        </div>
+    </div>
+
+    <div id="modal-confirm" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:20px; text-align:center; max-width:400px; width:90%; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
+            <div id="confirm-icon" style="font-size: 50px; margin-bottom: 15px;">❓</div>
+            <h3 id="confirm-titlu" style="margin-top:0; color:#1a365d; font-size: 22px;">Titlu</h3>
+            <p id="confirm-mesaj" style="color:#4a5568; margin-bottom:25px; line-height: 1.5;">Mesaj de confirmare</p>
+            <div style="display:flex; justify-content:center; gap:15px;">
+                <button class="btn-secundar" onclick="document.getElementById('modal-confirm').style.display='none'">❌ Anulează</button>
+                <button class="btn-primary" id="btn-confirm-da" onclick="executaConfirmare()">✅ Da</button>
+            </div>
+        </div>
+    </div>
+
+<!-- SETĂRI PROFIL -->
+    <div id="modal-setari" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center; backdrop-filter: blur(4px);">
+        <div style="background: var(--surface); padding: var(--s-8); border-radius: var(--r-xl); max-width: 440px; width:90%; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto; border: 1px solid var(--border);">
+            <h3 style="margin-top:0; text-align: center;">Setări cont</h3>
+
+            <div id="setari-admin-blocat" style="display:none; background: var(--warning-soft); border: 1px solid var(--warning); color: var(--warning); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); font-size: 13px; margin-bottom: var(--s-4); line-height: 1.5;">
+                Contul de administrator nu poate fi editat din interfață. Pentru modificări, schimbă parola din fișierul <code style="font-family: var(--font-mono); background: rgba(0,0,0,0.05); padding: 1px 6px; border-radius: 4px;">.env</code> și repornește aplicația.
+            </div>
+
+            <label style="font-weight: 600; font-size: 13px; color: var(--text-muted);">Nume complet</label>
+            <input type="text" id="setari-nume" class="input-auth">
+
+            <label style="font-weight: 600; font-size: 13px; color: var(--text-muted);">Username</label>
+            <input type="text" id="setari-username" class="input-auth">
+
+            <label style="font-weight: 600; font-size: 13px; color: var(--text-muted);">Schimbă parola</label>
+            <input type="password" id="setari-parola" class="input-auth" placeholder="Lasă gol pentru a păstra parola actuală">
+
+            <label id="label-setari-clasa" style="font-weight: 600; font-size: 13px; color: var(--text-muted);">Clasa actuală</label>
+            <select id="setari-clasa" class="input-auth">
+                <option value="4">Până în clasa a 4-a</option>
+                <option value="5">Clasa a 5-a</option>
+                <option value="6">Clasa a 6-a</option>
+                <option value="7">Clasa a 7-a</option>
+                <option value="8">Clasa a 8-a</option>
+            </select>
+
+            <label style="font-weight: 600; font-size: 13px; color: var(--text-muted);">Poză de profil (opțional)</label>
+            <input type="file" id="setari-poza" class="input-auth" accept="image/png, image/jpeg">
+            <div style="display:flex; align-items:center; gap:8px; margin: 6px 0 12px 0; font-size: 13px; color: #c53030;">
+                <input type="checkbox" id="setari-sterge-poza" style="width: 16px; height: 16px; cursor: pointer;">
+                <label for="setari-sterge-poza" style="cursor: pointer; user-select: none;">Șterge poza actuală de profil</label>
+            </div>
+
+            <button class="btn-primary" id="btn-salveaza-setari" onclick="salveazaSetari()" style="margin-top: var(--s-3);">Salvează modificările</button>
+            <button class="btn-secundar" onclick="document.getElementById('modal-setari').style.display='none'" style="margin-top: var(--s-2);">Anulează</button>
+        </div>
+    </div>
+
+<div id="modal-clase-prof" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10001; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:20px; max-width:450px; width:90%; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
+            <h3 style="margin-top:0; color:#1a365d; text-align: center;">Clasele la care predau</h3>
+            <p style="color:#718096; font-size:14px; text-align: center;">Adaugă clasele tale pentru a vedea elevii în catalog.</p>
+            
+            <div id="lista-clase-active" style="display:flex; flex-wrap:wrap; gap:8px; margin: 15px 0; justify-content: center;"></div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px; background: #f8fafc; padding: 15px; border-radius: 12px; align-items: center;">
+                <select id="add-clasa-nr" class="input-auth" style="margin-bottom:0; flex:1; padding: 10px;">
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                </select>
+                <select id="add-clasa-litera" class="input-auth" style="margin-bottom:0; flex:0.6; padding: 10px;">
+                    <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                    <option value="D">D</option><option value="E">E</option>
+                </select>
+                <button class="btn-success" onclick="adaugaClasaInLista()" style="width:auto; padding: 10px 20px; font-size: 18px;">+</button>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:25px;">
+                <button class="btn-secundar" onclick="document.getElementById('modal-clase-prof').style.display='none'">Anulează</button>
+                <button class="btn-primary" onclick="salveazaClaseProfesor()">💾 Salvează</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let dosarElevCurent = null;
+    let modCurent = "";
+    let sursaCurenta = "text";
+    let examQuestions = [];
+    let currentIndex = 0;
+    let totalIntrebari = 5;
+    let ecuatieAntrenament = "";
+    let tipAntrenament = "";
+    let timerInterval = null;
+    let timpRamas = 600;
+    let testInPauza = false;
+    let modSalvat = "";
+    let tablaInitializata = false;
+    let actiuneConfirmare = null;
+    let pollStatusTimer = null;
+    let chartRadarInstanta = null;
+    let chartLineInstanta = null;
+    let usernameCurent = null;  // ținem minte cine e logat pentru persistența testului
+
+    // ===== Persistență test pe pauză peste sesiuni (localStorage) =====
+    function _testStorageKey(username) { return 'paused_test_' + username; }
+
+    function salveazaTestPauzat(username) {
+        if (!username || !testInPauza || !examQuestions.length) return;
+        // Curățăm raspuns_elev de obiecte File (nu pot fi serializate JSON)
+        const intrebariClean = examQuestions.map(q => ({
+            latex: q.latex,
+            categorie: q.categorie,
+            nivel: q.nivel,
+            raspuns_elev: q.raspuns_elev ? {
+                metoda: q.raspuns_elev.metoda || 'text',
+                text: q.raspuns_elev.text || '',
+                tablaData: q.raspuns_elev.tablaData || null
+                // fișierele uploadate se pierd la persistență — utilizatorul va trebui să le re-încarce
+            } : null
+        }));
+        try {
+            localStorage.setItem(_testStorageKey(username), JSON.stringify({
+                modCurent, modSalvat,
+                examQuestions: intrebariClean,
+                currentIndex, timpRamas, totalIntrebari,
+                testInPauza: true
+            }));
+        } catch(e) { console.warn('Nu am putut salva testul pe pauză:', e); }
+    }
+
+    function incarcaTestPauzat(username) {
+        if (!username) return false;
+        const raw = localStorage.getItem(_testStorageKey(username));
+        if (!raw) return false;
+        try {
+            const s = JSON.parse(raw);
+            modCurent = s.modCurent || "";
+            modSalvat = s.modSalvat || "";
+            examQuestions = s.examQuestions || [];
+            currentIndex = s.currentIndex || 0;
+            timpRamas = s.timpRamas || 0;
+            totalIntrebari = s.totalIntrebari || examQuestions.length || 5;
+            testInPauza = !!s.testInPauza;
+            return testInPauza && examQuestions.length > 0;
+        } catch(e) {
+            console.warn('Nu am putut citi testul pe pauză:', e);
+            return false;
+        }
+    }
+
+    function stergeTestPauzat(username) {
+        if (!username) return;
+        try { localStorage.removeItem(_testStorageKey(username)); } catch(e) {}
+    }
+
+    // Suprascriu alerta nativă a browserului
+    window.alert = function(mesaj) {
+        afiseazaAlerta("Notificare", mesaj, "🔔");
+    };
+
+    function afiseazaAlerta(titlu, corp, icon = "🌟") {
+        document.getElementById('mesaj-titlu').innerText = titlu;
+        document.getElementById('mesaj-corp').innerText = corp;
+        document.getElementById('mesaj-icon').innerText = icon;
+        document.getElementById('modal-mesaj').style.display = 'flex';
+    }
+
+    function afiseazaConfirmare(titlu, mesaj, textDa, actiuneDa) {
+        document.getElementById('confirm-titlu').innerText = titlu;
+        document.getElementById('confirm-mesaj').innerText = mesaj;
+        document.getElementById('btn-confirm-da').innerText = textDa;
+        actiuneConfirmare = actiuneDa;
+        document.getElementById('modal-confirm').style.display = 'flex';
+    }
+
+    function executaConfirmare() {
+        document.getElementById('modal-confirm').style.display = 'none';
+        if (actiuneConfirmare) actiuneConfirmare(); 
+    }
+
+    document.getElementById('reg-este-profesor').addEventListener('change', function() {
+        document.getElementById('reg-clasa').style.display = this.checked ? 'none' : 'block';
+        document.getElementById('grup-clasa').style.display = this.checked ? 'none' : 'flex';
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const fileInput = document.getElementById('sol-file');
+        if (fileInput) {
+            fileInput.addEventListener('change', async function() {
+                if((modCurent === 'test_fulger' || modCurent === 'diagnostic') && this.files.length > 0) {
+                    examQuestions[currentIndex].raspuns_elev = {
+                        metoda: 'poza', text: '', fisier: this.files[0], tablaData: null
+                    };
+                    document.getElementById('mesaj-poza-salvata').style.display = 'block';
+                    document.getElementById('mesaj-poza-salvata').innerText = `✅ Poză atașată: ${this.files[0].name}`;
+                    actualizeazaBaraTest();
+                }
+            });
+        }
+    });
+
+    function startTimer(isResume = false) {
+        testInPauza = false;
+        // Dacă NU e o reluare, resetăm timpul
+        if (!isResume) {
+            timpRamas = (totalIntrebari === 15) ? 1800 : 900; 
+        }
+        
+        const btnPauza = document.getElementById('btn-pauza');
+        const spanTimer = document.getElementById('test-timer');
+        
+        document.getElementById('afisaj-ecuatie').style.filter = "none";
+        document.getElementById('zona-solutie').style.display = "block";
+        btnPauza.innerText = '⏸️ Pauză';
+
+        if(modCurent === 'test_fulger') {
+            btnPauza.style.display = 'block';
+            spanTimer.style.display = 'block';
+            actualizeazaAfisajTimer();
+        } else {
+            btnPauza.style.display = 'none';
+            spanTimer.style.display = 'none';
+        }
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if(!testInPauza && modCurent === 'test_fulger') {
+                timpRamas--;
+                actualizeazaAfisajTimer();
+                
+                if(timpRamas <= 0) {
+                    clearInterval(timerInterval);
+                    afiseazaAlerta("Timp expirat!", "⏱️ Timpul a expirat! Testul va fi trimis automat.", "⏳");
+                    finalizeazaTestBatch(true);
+                }
+            }
+        }, 1000);
+    }
+
+    // Funcție pentru a continua examenul fulger exact de unde a rămas
+    function continuaExamenul() {
+        modCurent = 'test_fulger';
+        testInPauza = false;
+        afiseazaEcran('ecran-principal');
+        document.getElementById('setup-test').style.display = 'none';
+        document.getElementById('tabs-intrare').style.display = 'none';
+        document.getElementById('bara-test').style.display = 'flex';
+        document.getElementById('nav-test-buttons').style.display = 'flex';
+        document.getElementById('btn-finalizare-test').style.display = 'block';
+        document.getElementById('btn-genereaza').style.display = 'none';
+        document.getElementById('titlu-mod').innerText = "⏳ Examen (În desfășurare)";
+        const descMod = document.getElementById('descriere-mod');
+        if (descMod) descMod.style.display = 'none';
+
+        startTimer(true); // Apelăm cronometrul cu true ca să nu piardă timpul scurs
+        afiseazaIntrebareTest(currentIndex);
+    }
+
+    function actualizeazaAfisajTimer() {
+        const spanTimer = document.getElementById('test-timer');
+        let m = Math.floor(timpRamas / 60).toString().padStart(2, '0');
+        let s = (timpRamas % 60).toString().padStart(2, '0');
+        spanTimer.innerText = `${m}:${s}`;
+        
+        if(timpRamas <= 60) {
+            spanTimer.style.color = '#fc8181';
+            spanTimer.style.fontWeight = '900';
+        } else {
+            spanTimer.style.color = 'inherit';
+            spanTimer.style.fontWeight = 'bold';
+        }
+    }
+
+    function togglePauzaTest() {
+        testInPauza = !testInPauza;
+        const btn = document.getElementById('btn-pauza');
+        const afisaj = document.getElementById('afisaj-ecuatie');
+        const solutie = document.getElementById('zona-solutie');
+
+        if(testInPauza) {
+            // Salvăm modul curent ca să-l putem relua la întoarcere
+            modSalvat = modCurent;
+            btn.innerText = "▶️ Reia";
+            afisaj.style.filter = "blur(12px)";
+            solutie.style.display = "none";
+        } else {
+            btn.innerText = "⏸️ Pauză";
+            afisaj.style.filter = "none";
+            solutie.style.display = "block";
+        }
+    }
+
+    // Comută între modul "primire" (cu Bine ai revenit + notele) și modul "focus pe test"
+    // (doar bara de progres + cele 3 macro-categorii rămân vizibile).
+    function setModulFocusTest(testActiv) {
+        const primire = document.getElementById('zona-primire');
+        const note = document.getElementById('lista-note');
+        if (primire) primire.style.display = testActiv ? 'none' : 'flex';
+        if (note) note.style.display = testActiv ? 'none' : 'block';
+    }
+
+    function afiseazaEcran(idEcran) {
+        const ecrane = ['ecran-landing', 'ecran-auth', 'ecran-diagnostic', 'ecran-elev', 'ecran-principal', 'ecran-profesor', 'prof-dosar', 'ecran-corectare'];
+        ecrane.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.style.display = 'none';
+        });
+        
+        if(idEcran) {
+            const target = document.getElementById(idEcran);
+            if(target) target.style.display = 'block';
+        }
+        
+        if(idEcran === 'ecran-elev') {
+            document.getElementById('ecran-start').style.display = 'flex';
+            document.getElementById('btn-istoric').style.display = 'block';
+            document.getElementById('istoric-elev-container').style.display = 'none';
+            document.getElementById('rezultat-examen').style.display = 'none';
+            document.getElementById('widget-chatbot').style.display = 'block';
+
+            // Reafișăm antetul complet în meniul principal (cu primire + note)
+            if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'flex';
+            setModulFocusTest(false);
+
+        } else if (idEcran === 'ecran-auth' || idEcran === 'ecran-landing' || idEcran === 'ecran-profesor' || idEcran === 'ecran-diagnostic') {
+            document.getElementById('widget-chatbot').style.display = 'none';
+        }
+        
+        if(idEcran === 'ecran-principal') {
+            document.getElementById('ecran-elev').style.display = 'block';
+            document.getElementById('ecran-start').style.display = 'none';
+            document.getElementById('btn-istoric').style.display = 'none';
+            document.getElementById('istoric-elev-container').style.display = 'none';
+            document.getElementById('rezultat-examen').style.display = 'none';
+
+            if (modCurent === 'diagnostic' || modCurent === 'test_fulger') {
+                if(document.getElementById('btn-genereaza')) document.getElementById('btn-genereaza').style.display = 'none';
+            }
+
+            if (modCurent === 'diagnostic') {
+                // La testul inițial nu există încă progres relevant — ascundem tot antetul
+                if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'none';
+                if(document.getElementById('btn-genereaza')) document.getElementById('btn-genereaza').style.display = 'none';
+                document.getElementById('widget-chatbot').style.display = 'none';
+                document.getElementById('btn-abandon').style.display = 'inline-flex';
+                document.getElementById('btn-verifica').style.display = 'none';
+                document.getElementById('nav-test-buttons').style.display = 'flex';
+                document.getElementById('btn-finalizare-test').style.display = 'block';
+            } else if (modCurent === 'test_fulger') {
+                // În timpul examenului păstrăm doar zona de focus (bara + 3 procentaje)
+                if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'flex';
+                setModulFocusTest(true);
+                document.getElementById('widget-chatbot').style.display = 'none';
+                document.getElementById('btn-abandon').style.display = 'inline-flex';
+                document.getElementById('btn-verifica').style.display = 'none';
+                document.getElementById('nav-test-buttons').style.display = 'flex';
+                document.getElementById('btn-finalizare-test').style.display = 'block';
+            } else {
+                // Moduri normale (freestyle, competitiv, tema, special) — antet complet
+                if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'flex';
+                setModulFocusTest(false);
+                document.getElementById('widget-chatbot').style.display = 'block';
+                document.getElementById('btn-abandon').style.display = 'inline-flex';
+                document.getElementById('btn-verifica').style.display = 'block';
+                document.getElementById('nav-test-buttons').style.display = 'none';
+                document.getElementById('btn-finalizare-test').style.display = 'none';
+            }
+        }
+    }
+
+    function comutaSursa(s) {
+        sursaCurenta = s;
+        document.getElementById('input-text').style.display = s==='text'?'block':'none';
+        document.getElementById('input-poza').style.display = s==='poza'?'block':'none';
+        document.getElementById('whiteboard-container').style.display = s==='tabla'?'block':'none';
+        
+        if(s === 'tabla' && !tablaInitializata) {
+            canvas.width = document.getElementById('afisaj-ecuatie').offsetWidth;
+            canvas.height = 300; 
+            clearCanvas(); 
+            setEraser(false); 
+            tablaInitializata = true; 
+        }
+    }
+
+    function reseteazaInputuri() {
+        sursaCurenta = ""; 
+        document.getElementById('input-text').style.display = 'none';
+        document.getElementById('input-poza').style.display = 'none';
+        document.getElementById('whiteboard-container').style.display = 'none';
+        
+        document.getElementById('sol-text').value = '';
+        if(document.getElementById('sol-file')) document.getElementById('sol-file').value = '';
+        if(document.getElementById('mesaj-poza-salvata')) document.getElementById('mesaj-poza-salvata').style.display = 'none';
+        
+        if (typeof clearCanvas === 'function') {
+            clearCanvas(); tablaInitializata = false; setEraser(false);
+        }
+    }
+
+    function toggleIstoricElev(idContainer) {
+        const c = document.getElementById(idContainer);
+        c.style.display = c.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Detectează dacă un șir este deja LaTeX (conține comenzi cu backslash sau acolade)
+    function pareTextSimplu(s) {
+        if (!s) return false;
+        // Dacă conține comenzi LaTeX uzuale, e deja LaTeX
+        if (/\\(text|frac|sqrt|sum|int|begin|end|left|right|cdot|times|space|pi|leq|geq|neq|infty)/.test(s)) return false;
+        if (/\\\\/.test(s)) return false; // escape-uri
+        return true;
+    }
+
+    // Convertește notații uzuale într-un text simplu către LaTeX, apoi wrappează cuvintele ca text.
+    // Protejează comenzile LaTeX deja generate ca să nu fie tratate ca text obișnuit.
+    function formateazaTextLaLatex(textBrut) {
+        if (!textBrut) return "";
+        // Normalizăm la NFC pentru ca diacriticele să fie precompuse (ă, â, î, ș, ț).
+        let s = textBrut.normalize('NFC').trim();
+
+        // 0. Escapăm caracterele speciale din LaTeX care apar frecvent în text liber.
+        // În special "%" introduce comentariu în LaTeX și șterge restul liniei;
+        // "$" comută între mod text și mod matematic și produce randări neașteptate.
+        s = s.replace(/%/g, '\\%');
+        s = s.replace(/\$/g, '\\$');
+        s = s.replace(/#/g, '\\#');
+        s = s.replace(/&/g, '\\&');
+
+        // 1. Notații matematice frecvente -> LaTeX
+        s = s.replace(/sqrt\s*\(([^()]+)\)/g, '\\sqrt{$1}');
+        s = s.replace(/<=/g, '\\leq ');
+        s = s.replace(/>=/g, '\\geq ');
+        s = s.replace(/!=/g, '\\neq ');
+        s = s.replace(/<>/g, '\\neq ');
+        s = s.replace(/\binf\b/gi, '\\infty ');
+        s = s.replace(/\bpi\b/g, '\\pi ');
+
+        // 2. Fracții: a/b unde a și b sunt numere, variabile simple sau paranteze.
+        s = s.replace(/(\d+|\([^()]+\)|[a-zA-Z])\s*\/\s*(\d+|\([^()]+\)|[a-zA-Z])/g, '\\frac{$1}{$2}');
+
+        // 3. Exponenți cu mai multe caractere: x^12 -> x^{12}, x^(a+1) -> x^{a+1}
+        s = s.replace(/\^(-?\d{2,})/g, '^{$1}');
+        s = s.replace(/\^\(([^()]+)\)/g, '^{$1}');
+
+        // 4. Înmulțire * -> \cdot (doar între termeni).
+        s = s.replace(/(\d|\))\s*\*\s*(\d|[a-zA-Z]|\()/g, '$1 \\cdot $2');
+
+        // 5. Protejăm comenzile LaTeX deja generate cu placeholdere fără litere consecutive,
+        // ca regex-ul următor să nu prindă "sqrt" din \sqrt sau "frac" din \frac.
+        const placeholders = [];
+        s = s.replace(/\\[a-zA-Z]+/g, (match) => {
+            const i = placeholders.length;
+            placeholders.push(match);
+            return `${i}`;
+        });
+
+        // 6. Wrap grupuri de litere (cuvinte) în \text{} pentru a nu fi tratate ca variabile italice.
+        // Cuvintele hifenate (de exemplu "Intr-un", "După-amiaza") sunt prinse ca o singură unitate,
+        // pentru ca KaTeX să nu transforme cratima în operator minus cu spațiere matematică.
+        s = s.replace(/([a-zA-ZăîâșțĂÎÂȘȚ]{2,}(?:-[a-zA-ZăîâșțĂÎÂȘȚ]{2,})+|[a-zA-ZăîâșțĂÎÂȘȚ]{2,})/g, '\\text{$1}');
+
+        // 7. Restaurăm comenzile LaTeX protejate.
+        s = s.replace(/(\d+)/g, (m, idx) => placeholders[parseInt(idx)]);
+
+        // 8. Spațiile devin \space pentru ca KaTeX să nu le ignore.
+        s = s.replace(/ /g, '\\space ');
+
+        return s;
+    }
+
+    function formateazaNumeMaterie(mat) {
+        const map = {
+            'aleatoriu': 'Mixt / Aleatoriu', 'macro_aritmetica': 'Aritmetică', 'macro_algebra': 'Algebră', 'macro_geometrie': 'Geometrie',
+            'adunare_scadere': 'Adunare și Scădere', 'inmultire_impartire': 'Înmulțire și Împărțire', 'ordinea_op': 'Ordinea Operațiilor',
+            'unitati_masura': 'Unități de Măsură', 'probleme_text': 'Probleme de Logică', 'fractii_ordinare': 'Fracții Ordinare',
+            'fractii_zecimale': 'Fracții Zecimale', 'divizibilitate': 'Divizibilitate', 'medii': 'Medii',
+            'procente_proportii': 'Procente / Proporții', 'intregi': 'Numere Întregi', 'puteri': 'Puteri',
+            'radicale': 'Radicali', 'modul': 'Modul', 'calcul_algebric': 'Calcul Algebric', 'grad1': 'Ecuații Grad 1',
+            'inecuatii': 'Inecuații', 'sisteme': 'Sisteme de Ecuații', 'grad2': 'Ecuații Grad 2', 'functii': 'Funcții',
+            'probabilitati': 'Probabilități', 'geometrie_plana': 'Geometrie Plană', 'triunghi_patrulater': 'Triunghi & Patrulater',
+            'cercuri': 'Cercuri', 'pitagora_trigo': 'Pitagora / Trigonometrie', 'trigonometrie': 'Trigonometrie', 'geometrie_spatiu': 'Geometrie în Spațiu'
+        };
+        return map[mat] || mat;
+    }
+
+    function randeazaIstoric(istoricArray, idElement) {
+        let html = "";
+        istoricArray.forEach(ist => {
+            let c = ist.status === 'corect' ? '#43e97b' : (ist.status === 'partial' ? '#f6d365' : '#fc8181');
+            let tipResDisplay = (ist.tip_rezolvare === 'poza' || ist.tip_rezolvare === 'tabla') ? "📷 Rezolvare:" : "✍️ Rezolvare (Text):";
+            let res = (ist.tip_rezolvare === 'poza' || ist.tip_rezolvare === 'tabla') ? `<img src="${ist.rezolvare_elev}" style="max-width:100%; border-radius:10px; margin-top:10px;">` : `<div style="font-family: monospace;">${ist.rezolvare_elev}</div>`;
+            
+            let feed = (ist.materie.includes("[TEST]") || ist.materie.includes("[DIAGNOSTIC]")) ? "" : `<div style="margin-top:10px; padding:10px; background:#fffaf0; border-left:4px solid #43e97b; font-size:15px; color:#2d3748;"><b>Feedback AI:</b> ${ist.feedback_ai}</div>`;
+            
+            let numeMaterieCurat = ist.materie.replace("[AI] ", "").replace("[TEST] ", "").replace("[DIAGNOSTIC] ", "");
+            let numeMaterie = formateazaNumeMaterie(numeMaterieCurat);
+            if(ist.materie.includes("[TEST]")) numeMaterie = "[TEST] " + numeMaterie;
+            if(ist.materie.includes("[DIAGNOSTIC]")) numeMaterie = "[DIAGNOSTIC] " + numeMaterie;
+
+            // Dacă enunțul a fost salvat ca text simplu (înregistrări vechi din Tema Mea),
+            // îl convertim la LaTeX înainte de afișare ca să fie randat corect de KaTeX.
+            let enuntPentruAfisare = pareTextSimplu(ist.enunt) ? formateazaTextLaLatex(ist.enunt) : ist.enunt;
+
+            html += `<div style="border:2px solid #edf2f7; padding:15px; border-radius:15px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <b>${numeMaterie}</b>
+                            <span style="background:${c}; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:900; color:#1a202c;">${ist.status.toUpperCase()}</span>
+                        </div>
+                        <div style="background:#f8fafc; padding:10px; border-radius:10px; overflow-x:auto; font-size:16px;">$$${enuntPentruAfisare}$$</div>
+                        <div style="margin-top:10px;"><b>${tipResDisplay}</b> ${res}</div>
+                        ${feed}
+                     </div>`;
+        });
+        document.getElementById(idElement).innerHTML = html || "Niciun exercițiu rezolvat.";
+        if (window.renderMathInElement) renderMathInElement(document.getElementById(idElement), { delimiters: [{left: "$$", right: "$$", display: true}] });
+    }
+
+    async function verificaStatus() {
+        // Nu dăm refresh automat la ecran dacă elevul își citește nota
+        if (document.getElementById('rezultat-examen') && document.getElementById('rezultat-examen').style.display === 'block') {
+            return;
+        }
+        
+        // Dacă AI-ul corectează, oprim refresh-ul.
+        if (window.isGradingActive) return;
+
+        try {
+            afiseazaEcran(null);
+            document.getElementById('eroare-login').innerText = "";
+            document.getElementById('eroare-reg').innerText = "";
+            
+            const r = await fetch('/status'); 
+            const d = await r.json();
+            
+            if(d.logat) {
+                usernameCurent = d.username || null;
+                if (d.is_admin) {
+                    afiseazaEcran('ecran-profesor');
+                    document.getElementById('prof-lista').style.display = 'block';
+
+                    document.getElementById('prof-afisaj-nume').innerText = d.nume;
+                    const imgProf = document.getElementById('prof-afisaj-poza');
+                    if(d.poza_profil) {
+                        imgProf.src = d.poza_profil; imgProf.style.display = 'block';
+                    } else {
+                        imgProf.style.display = 'none';
+                    }
+
+                    document.getElementById('setari-nume').value = d.nume;
+                    document.getElementById('setari-username').value = d.username;
+                    
+                    document.getElementById('label-setari-clasa').style.display = 'none';
+                    document.getElementById('setari-clasa').style.display = 'none';
+
+                    incarcaClasa();
+                } else {
+                    if (d.corectare_in_curs) {
+                        afiseazaEcran('ecran-corectare');
+
+                        return; 
+                    }
+
+                    document.getElementById('label-setari-clasa').style.display = 'block';
+                    document.getElementById('setari-clasa').style.display = 'block';
+                    
+                    document.getElementById('afisaj-nume').innerText = d.nume;
+                    document.getElementById('afisaj-progres-text').innerText = d.progres_global + "%";
+                    document.getElementById('afisaj-nota-finala').innerText = d.nota_finala;
+                    // Afișăm clasa lângă progres
+                    const elClasaBadge = document.getElementById('afisaj-clasa');
+                    if (elClasaBadge) {
+                        elClasaBadge.innerText = `Clasa a ${d.clasa}-a ${d.litera || 'A'}`;
+                    }
+                    setTimeout(() => { document.getElementById('bara-progres-global').style.width = d.progres_global + "%"; }, 100);
+                    
+                    if (d.progres_detaliat) {
+                        document.getElementById('prog-ari').innerText = d.progres_detaliat.Aritmetică || 0;
+                        document.getElementById('prog-alg').innerText = d.progres_detaliat.Algebră || 0;
+                        document.getElementById('prog-geo').innerText = d.progres_detaliat.Geometrie || 0;
+                    }
+
+                    const imgProfil = document.getElementById('afisaj-poza');
+                    if(d.poza_profil) {
+                        imgProfil.src = d.poza_profil; imgProfil.style.display = 'block';
+                    } else {
+                        imgProfil.style.display = 'none';
+                    }
+
+                    document.getElementById('setari-nume').value = d.nume;
+                    document.getElementById('setari-username').value = d.username;
+                    document.getElementById('setari-clasa').value = d.clasa;
+
+                    if(d.note && d.note.length > 0) {
+                        document.getElementById('lista-note').innerHTML = d.note.map(n => 
+                            `<span class="badge-nota">${n.materie}: ${n.valoare} <small style="opacity: 0.8; margin-left: 5px;">(${n.acordata_de || 'AI'})</small></span>`
+                        ).join('');
+                    } else {
+                        document.getElementById('lista-note').innerHTML = "<span style='color:#a0aec0;'>Nicio notă înregistrată.</span>";
+                    }
+                    randeazaIstoric(d.istoric, 'lista-istoric-elev');
+
+                    // Restaurăm un test pus pe pauză într-o sesiune anterioară (dacă există)
+                    // — doar dacă nu avem deja unul activ în memoria curentă.
+                    if (!testInPauza && examQuestions.length === 0) {
+                        incarcaTestPauzat(d.username);
+                    }
+
+                    if (d.test_completat === false) afiseazaEcran('ecran-diagnostic');
+                    else afiseazaEcran('ecran-elev');
+                }
+            } else {
+                usernameCurent = null;
+                afiseazaEcran('ecran-landing');
+                schimbaAutentificare('login');
+            }
+        } catch(e) {
+            afiseazaEcran('ecran-auth');
+            document.getElementById('auth-titlu').innerText = "Conexiune Pierdută";
+        }
+    }
+
+    async function logare() {
+        const u = document.getElementById('login-username').value;
+        const p = document.getElementById('login-parola').value;
+        document.getElementById('eroare-login').innerText = "Se încarcă...";
+        try {
+            const res = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:u, parola:p})});
+            const data = await res.json();
+            if(data.eroare) { document.getElementById('eroare-login').innerText = data.eroare; return; }
+            verificaStatus();
+        } catch (e) { document.getElementById('eroare-login').innerText = "Nu am putut ajunge la server. Verifică internetul și încearcă din nou."; }
+    }
+
+    async function inregistrare() {
+        const u = document.getElementById('reg-username').value.trim();
+        const n = document.getElementById('reg-nume').value.trim();
+        const p = document.getElementById('reg-parola').value.trim();
+        const este_prof = document.getElementById('reg-este-profesor').checked;
+        const clasa_elev = document.getElementById('reg-clasa').value;
+        const litera_elev = document.getElementById('reg-litera').value;
+        
+        if (!u || !n || !p) { document.getElementById('eroare-reg').innerText = "❌ Completează toate câmpurile text!"; return; }
+        if (!este_prof && (!clasa_elev || clasa_elev === "")) { 
+            document.getElementById('eroare-reg').innerText = "❌ Te rog să alegi clasa din meniu!"; 
+            return; 
+        }
+        
+        document.getElementById('eroare-reg').innerText = "⏳ Se creează contul...";
+        try {
+            const res = await fetch('/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:u, nume:n, parola:p, este_profesor: este_prof, clasa: clasa_elev, litera: litera_elev}) });
+            const data = await res.json();
+            if(data.eroare) { document.getElementById('eroare-reg').innerText = data.eroare; return; }
+            verificaStatus();
+        } catch(e) { document.getElementById('eroare-reg').innerText = "❌ Nu am putut ajunge la server. Verifică internetul și încearcă din nou."; }
+    }
+
+   async function delogare() {
+        // Oprim orice cronometru care ar putea să ruleze în fundal
+        if (typeof timerInterval !== 'undefined') clearInterval(timerInterval);
+
+        // Dacă utilizatorul are un test pe pauză, îl salvăm înainte să curățăm memoria
+        salveazaTestPauzat(usernameCurent);
+
+        // ȘTERGEM MEMORIA JAVASCRIPT A TESTULUI (rămâne doar în localStorage)
+        testInPauza = false;
+        examQuestions = [];
+        modCurent = "";
+        modSalvat = "";
+        currentIndex = 0;
+        timpRamas = 0;
+        usernameCurent = null;
+
+        // Resetăm variabilele de profesor pentru siguranță
+        dosarElevCurent = null;
+        if (typeof chartRadarInstanta !== 'undefined' && chartRadarInstanta) chartRadarInstanta.destroy();
+        if (typeof chartLineInstanta !== 'undefined' && chartLineInstanta) chartLineInstanta.destroy();
+
+        // Ascundem forțat banner-ul roșu de "Test pus pe pauză"
+        const statusPauza = document.getElementById('status-test-pauza');
+        if (statusPauza) statusPauza.style.display = 'none';
+
+        // Ștergem istoricul vizual al chat-ului de pe ecran
+        const chatBox = document.getElementById('chat-mesaje'); // Verifică dacă ID-ul este corect pentru tine
+        if (chatBox) {
+            chatBox.innerHTML = `
+        <div class="mesaj-ai">Salut! Ai nevoie de ajutor la un exercițiu? Întreabă-mă! 🧠</div>
+    `;
+        }
+
+        // Apelăm serverul și curățăm input-urile
+        await fetch('/logout', {method:'POST'}); 
+        document.querySelectorAll('input[type="text"].input-auth, input[type="password"].input-auth, textarea.input-auth').forEach(el => el.value = '');
+        if(document.getElementById('reg-clasa')) document.getElementById('reg-clasa').value = ''; 
+        
+        // Ne întoarcem la ecranul de login curat
+        verificaStatus(); 
+    }
+
+    function schimbaAutentificare(m) {
+        document.getElementById('form-login').style.display = m==='login'?'block':'none';
+        document.getElementById('form-register').style.display = m==='register'?'block':'none';
+        document.getElementById('auth-titlu').innerText = m==='login'?"Conectare":"Înregistrare";
+    }
+
+    function inapoiLaStart() {
+        if ((modCurent === 'test_fulger' || modCurent === 'diagnostic') && examQuestions.length > 0) {
+            if (testInPauza) {
+                // Testul e deja pe pauză — navigăm spre meniu păstrând starea pentru reluare
+                modSalvat = modCurent;
+                if(typeof timerInterval !== 'undefined') clearInterval(timerInterval);
+                document.getElementById('afisaj-ecuatie').style.filter = "none";
+
+                if (modCurent === 'diagnostic') {
+                    afiseazaEcran('ecran-diagnostic');
+                    const btnDiag = document.querySelector('#ecran-diagnostic .btn-primary');
+                    if (btnDiag) btnDiag.innerText = "▶️ Continuă testul";
+                } else {
+                    afiseazaEcran('ecran-elev');
+                }
+                return;
+            }
+            // Altfel, în timpul testului, afișăm modalul de decizie
+            document.getElementById('modal-pauza').style.display = 'flex';
+            return;
+        }
+        executaAbandonTest();
+    }
+
+    function aplicaDecizieModal(decizie) {
+        document.getElementById('modal-pauza').style.display = 'none';
+        if (decizie === 'pauza') {
+            testInPauza = true; modSalvat = modCurent; 
+            if(typeof timerInterval !== 'undefined') clearInterval(timerInterval); 
+            document.getElementById('afisaj-ecuatie').style.filter = "none"; 
+            
+            if (modCurent === 'diagnostic') {
+                afiseazaEcran('ecran-diagnostic');
+                const btnDiag = document.querySelector('#ecran-diagnostic .btn-primary');
+                if (btnDiag) btnDiag.innerText = "▶️ Continuă testul";
+            } else { afiseazaEcran('ecran-elev'); }
+        } else if (decizie === 'abandon') {
+            executaAbandonTest(); 
+        }
+    }
+
+    function executaAbandonTest() {
+        // Ștergem memoria DOAR dacă abandonăm explicit un examen sau test de plasament
+        if (modCurent === 'test_fulger' || modCurent === 'diagnostic') {
+            if(typeof timerInterval !== 'undefined') clearInterval(timerInterval);
+            testInPauza = false;
+            modSalvat = "";
+            examQuestions = [];
+            // Curățăm și persistența — testul a fost abandonat explicit
+            stergeTestPauzat(usernameCurent);
+        }
+        
+        // Indiferent din ce mod ieșim, curățăm interfața vizuală
+        modCurent = ""; 
+        
+        document.getElementById('afisaj-ecuatie').style.filter = "none";
+        document.getElementById('zona-solutie').style.display = "none";
+        document.getElementById('afisaj-ecuatie').style.display = "none";
+        document.getElementById('bara-test').style.display = "none";
+        document.getElementById('mesaj-feedback').style.display = "none";
+        if(document.getElementById('btn-urmatorul')) document.getElementById('btn-urmatorul').style.display = "none";
+        if(document.getElementById('setup-tema')) document.getElementById('setup-tema').style.display = "none";
+        
+        // Ascundem cutia cu nota, altfel verificaStatus() refuză să ruleze!
+        document.getElementById('rezultat-examen').style.display = "none";
+        
+        const btnDiag = document.querySelector('#ecran-diagnostic .btn-primary');
+        if (btnDiag) btnDiag.innerText = "Începe Testul"; 
+
+        verificaStatus(); 
+    }
+
+    function pornesteMod(m) {
+        reseteazaInputuri();
+        document.getElementById('afisaj-ecuatie').style.filter = "none";
+        
+        modCurent = m; // Setăm modul curent înainte să afișăm meniul
+        afiseazaEcran('ecran-principal'); 
+        
+        document.getElementById('setup-test').style.display = m==='test_fulger'?'block':'none';
+        document.getElementById('tabs-intrare').style.display = (m==='test_fulger' || m==='tema' || m==='special')?'none':'flex';
+        if(document.getElementById('setup-freestyle')) document.getElementById('setup-freestyle').style.display = m==='freestyle'?'block':'none';
+        if(document.getElementById('setup-tema')) document.getElementById('setup-tema').style.display = m==='tema'?'block':'none';
+        
+        // Dacă e examen și e pus pe pauză, DOAR arătăm cutia de alertă, nu și testul
+        const statusPauza = document.getElementById('status-test-pauza');
+        if (m === 'test_fulger' && testInPauza && modSalvat === 'test_fulger') {
+            if(statusPauza) statusPauza.style.display = 'block';
+        } else if (statusPauza) {
+            statusPauza.style.display = 'none';
+        }
+        
+        let titlu = ""; let btnText = ""; let descriere = "";
+        if (m === 'test_fulger') {
+            titlu = "⏳ Examen";
+            btnText = "Start Examen";
+            descriere = "Test cronometrat cu mai multe întrebări. Exercițiile sunt alese din programa școlară corespunzătoare clasei tale, iar răspunsurile contribuie la scorul de progres pe categoriile testate.";
+        } else if (m === 'freestyle') {
+            titlu = "🧘‍♂️ Antrenament";
+            btnText = "Generează Exercițiu";
+            descriere = "În acest mod alegi singur categoria și nivelul de dificultate. Rezultatele nu îți afectează scorul de progres — folosește-l pentru a explora teme noi sau pentru a-ți consolida cunoștințele fără presiune.";
+        } else if (m === 'tema') {
+            titlu = "📸 Tema Mea";
+            btnText = "";
+            descriere = "Încarcă o poză cu o ecuație din tema ta sau scrie-o manual. Aplicația o va recunoaște și o va rezolva împreună cu tine, oferind feedback pas cu pas.";
+        } else if (m === 'special') {
+            titlu = "🔥 Problema Săptămânii";
+            btnText = "";
+            descriere = "Bonus disponibil o singură dată pe săptămână. Dacă rezolvi corect, primești 50 de puncte de progres pe categoria din care provine exercițiul.";
+        } else {
+            titlu = "🏆 Modul Carieră";
+            btnText = "Rezolvă o problemă";
+            descriere = "Modul principal de creștere. Alegi categoria, iar dificultatea exercițiilor se adaptează la nivelul tău curent pe acea categorie. Fiecare răspuns corect îți crește scorul de progres.";
+        }
+
+        document.getElementById('titlu-mod').innerText = titlu;
+
+        const descriereDiv = document.getElementById('descriere-mod');
+        if (descriereDiv) {
+            if (descriere) {
+                descriereDiv.innerText = descriere;
+                descriereDiv.style.display = 'block';
+            } else {
+                descriereDiv.style.display = 'none';
+            }
+        }
+        
+        const btn = document.getElementById('btn-genereaza');
+        if(btn) {
+            btn.innerText = btnText;
+            btn.style.display = (m === 'tema' || m === 'special' || m === 'test_fulger') ? 'none' : 'block';
+            btn.disabled = false;
+        }
+        document.getElementById('bara-test').style.display = 'none';
+        document.getElementById('afisaj-ecuatie').style.display = 'none';
+        document.getElementById('zona-solutie').style.display = 'none';
+        document.getElementById('mesaj-feedback').style.display = 'none';
+
+        if (!testInPauza) {
+            examQuestions = [];
+        }
+    }
+
+    async function startDiagnostic() {
+        if (modCurent === 'diagnostic' && examQuestions.length > 0) {
+            afiseazaEcran('ecran-principal');
+            document.getElementById('setup-test').style.display = 'none';
+            document.getElementById('tabs-intrare').style.display = 'none';
+            document.getElementById('bara-test').style.display = 'flex';
+            document.getElementById('afisaj-ecuatie').style.display = 'block';
+            document.getElementById('titlu-mod').innerText = "🚀 Test de Început (În desfășurare)";
+            const descriereDiv = document.getElementById('descriere-mod');
+            if (descriereDiv) descriereDiv.style.display = 'none';
+            document.getElementById('btn-abandon').style.display = 'inline-flex'; // REPARAT
+            if(document.getElementById('btn-genereaza')) document.getElementById('btn-genereaza').style.display = 'none';
+
+            startTimer(true);
+            afiseazaIntrebareTest(currentIndex);
+            return;
+        }
+
+        const btnStartDiag = document.getElementById('btn-start-diag');
+        if (btnStartDiag) {
+            btnStartDiag.innerText = "⏳ Se generează...";
+            btnStartDiag.disabled = true;
+        }
+
+        try {
+            modCurent = 'diagnostic';
+            afiseazaEcran('ecran-principal');
+            
+            document.getElementById('titlu-mod').innerText = "🚀 Test de Început";
+            document.getElementById('tabs-intrare').style.display = 'none';
+            document.getElementById('setup-test').style.display = 'none';
+            
+            // ASCUNDEM BUTOANELE INUTILE FORȚAT
+            document.getElementById('btn-abandon').style.display = 'inline-flex';
+            if(document.getElementById('btn-genereaza')) document.getElementById('btn-genereaza').style.display = 'none';
+            
+            const res = await fetch('/genereaza_diagnostic');
+            const data = await res.json();
+            
+            if (data.eroare || !data.intrebari || data.intrebari.length === 0) {
+                throw new Error(data.eroare || "Serverul nu a trimis întrebările.");
+            }
+            
+            examQuestions = data.intrebari.map(q => ({
+                latex: q.latex || "Eroare", categorie: q.categorie, nivel: q.nivel, raspunsText: "", raspunsPoza: null, sursa: "text"
+            }));
+            
+            totalIntrebari = examQuestions.length;
+            currentIndex = 0;
+            testInPauza = false;
+            modSalvat = "";
+            
+            document.getElementById('bara-test').style.display = 'flex';
+            
+            startTimer(); 
+            afiseazaIntrebareTest(currentIndex);
+
+            if (btnStartDiag) {
+                btnStartDiag.innerText = "Începe Testul de Început";
+                btnStartDiag.disabled = false;
+            }
+        } catch(e) {
+            if (btnStartDiag) {
+                btnStartDiag.innerText = "Începe Testul de Început";
+                btnStartDiag.disabled = false;
+            }
+            afiseazaAlerta("Ne pare rău!", "Nu am reușit să pornim testul de plasament în acest moment. Verifică conexiunea la internet și încearcă din nou peste câteva secunde.", "🌐");
+        }
+    }
+
+    function sariDiagnostic() {
+        afiseazaConfirmare(
+            "Sari peste test?", 
+            "Dacă alegi să sari peste test, vei începe aventura de la Nivelul 1 (0% progres) la toate capitolele. Sigur vrei asta?", 
+            "⏭️ Sari Peste", 
+            async () => {
+                try {
+                    const res = await fetch('/sari_peste_diagnostic', { method: 'POST' });
+                    const data = await res.json();
+                    if(data.succes) verificaStatus(); 
+                    else afiseazaAlerta("Eroare", "A apărut o problemă pe server.", "❌");
+                } catch(e) { afiseazaAlerta("Eroare", "Eroare de conexiune la server.", "❌"); }
+            }
+        );
+    }
+
+    async function obtineEcuatie() {
+        document.getElementById('mesaj-feedback').style.display = 'none';
+        const descMod = document.getElementById('descriere-mod');
+        if (descMod) descMod.style.display = 'none';
+        // Reafișăm zona de rezolvare în caz că a fost ascunsă de un răspuns corect anterior.
+        reafiseazaZonaRezolvare();
+        if(document.getElementById('btn-urmatorul')) document.getElementById('btn-urmatorul').style.display = 'none';
+        const tip = document.getElementById('tip-exercitiu').value;
+        const btn = document.getElementById('btn-genereaza');
+        reseteazaInputuri(); 
+        
+        const payload = { tip: tip, mod: modCurent };
+        if (modCurent === 'freestyle') payload.nivel_freestyle = document.getElementById('nivel-freestyle').value;
+        
+        if(btn) { btn.innerText = "⏳ Se generează..."; btn.disabled = true; }
+
+        try {
+            const r = await fetch('/obtine_ecuatie', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+            const d = await r.json();
+            
+            ecuatieAntrenament = d.latex; tipAntrenament = d.tip_rezolvat;
+            
+            document.getElementById('afisaj-ecuatie').style.display = 'block';
+            document.getElementById('zona-solutie').style.display = 'block';
+            document.getElementById('eticheta-nivel').innerText = `⭐ Nivel ${d.nivel_curent}`;
+            document.getElementById('eticheta-nivel').style.display = 'block';
+            
+            katex.render(d.latex, document.getElementById('text-ecuatie'), {displayMode:true, throwOnError:false});
+            if(btn) { btn.innerText = "Generează Exercițiu"; btn.disabled = false; }
+        } catch(e) {
+            afiseazaAlerta("Ne pare rău!", "Nu am putut pregăti un exercițiu nou pentru tine. Verifică internetul și apasă din nou pe Generează.", "🌐");
+            if(btn) { btn.innerText = "Generează Exercițiu"; btn.disabled = false; }
+        }
+    }
+
+    async function genereazaTestBatch() {
+        const btn = document.querySelector('#setup-test .btn-primary');
+        const descMod = document.getElementById('descriere-mod');
+        if (descMod) descMod.style.display = 'none';
+        try {
+            if(btn) { btn.innerText = "⏳ Se generează examenul..."; btn.disabled = true; }
+            totalIntrebari = parseInt(document.getElementById('nr-exercitii').value);
+            const materie = document.getElementById('materie-test').value;
+            
+            const res = await fetch('/obtine_examen', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({materie: materie, numar:totalIntrebari})});
+            const data = await res.json();
+            
+            if (data.eroare || !data.intrebari) throw new Error(data.eroare || "Eroare");
+            
+            examQuestions = data.intrebari.map(q => ({ latex: q.latex, categorie: q.categorie, nivel: q.nivel, raspuns_elev: null }));
+            
+            document.getElementById('setup-test').style.display = 'none';
+            document.getElementById('bara-test').style.display = 'flex';
+            document.getElementById('nav-test-buttons').style.display = 'flex';
+            document.getElementById('btn-finalizare-test').style.display = 'block';
+            
+            currentIndex = 0;
+            startTimer();
+            afiseazaIntrebareTest(currentIndex); 
+            if(btn) { btn.innerText = "🚀 Generează Examen Nou"; btn.disabled = false; }
+        } catch(e) {
+            afiseazaAlerta("Ne pare rău!", "Nu am putut pregăti examenul de data asta. Pare să fie o problemă de conexiune. Încearcă din nou peste câteva secunde.", "🌐");
+            if(btn) { btn.innerText = "🚀 Generează Examen Nou"; btn.disabled = false; }
+        }
+    }
+
+    function afiseazaIntrebareTest(index) {
+        if(index < 0) index = 0;
+        if(index >= examQuestions.length) index = examQuestions.length - 1;
+        currentIndex = index;
+        
+        let q = examQuestions[currentIndex];
+        
+        document.getElementById('afisaj-ecuatie').style.display = 'block';
+        document.getElementById('zona-solutie').style.display = 'block';
+        document.getElementById('eticheta-nivel').style.display = 'none';
+        
+        let ecPura = q.latex.replace('\\begin{equation}', '').replace('\\end{equation}', '').trim();
+        katex.render(ecPura, document.getElementById('text-ecuatie'), {displayMode:true, throwOnError:false});
+        
+        incarcaRaspunsSalvat(); 
+        actualizeazaBaraTest();
+    }
+
+    function salveazaRaspunsCurent() {
+        if (!examQuestions[currentIndex]) return;
+        let dateIntrebare = {
+            metoda: sursaCurenta, text: document.getElementById('sol-text').value,
+            tablaData: (sursaCurenta === 'tabla') ? canvas.toDataURL('image/png') : null,
+            fisier: document.getElementById('sol-file').files[0] || null
+        };
+        examQuestions[currentIndex].raspuns_elev = dateIntrebare;
+    }
+
+    function incarcaRaspunsSalvat() {
+        const salvat = examQuestions[currentIndex].raspuns_elev;
+        reseteazaInputuri(); 
+
+        if (salvat) {
+            if (salvat.metoda === 'text') {
+                comutaSursa('text'); document.getElementById('sol-text').value = salvat.text || "";
+            } else if (salvat.metoda === 'poza') {
+                comutaSursa('poza');
+            } else if (salvat.metoda === 'tabla' && salvat.tablaData) {
+                comutaSursa('tabla');
+                const img = new Image();
+                img.onload = function() { ctx.drawImage(img, 0, 0); };
+                img.src = salvat.tablaData;
+            }
+        } else {
+            comutaSursa('text'); 
+        }
+    }
+
+    function actualizeazaBaraTest() {
+        const container = document.getElementById('test-indicators');
+        if (!container) return; 
+        container.innerHTML = "";
+        
+        examQuestions.forEach((q, i) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-bulina';
+            
+            let icon = i + 1;
+            if (q.raspuns_elev && ((q.raspuns_elev.text && q.raspuns_elev.text.trim() !== "") || q.raspuns_elev.tablaData || q.raspuns_elev.fisier)) {
+                dot.style.background = "#43e97b"; dot.style.color = "#1a202c"; icon = "✅";
+            } else if (i === currentIndex) {
+                dot.style.background = "#667eea"; dot.style.color = "white";
+            }
+            
+            dot.innerText = icon;
+            dot.onclick = () => { salveazaRaspunsCurent(); afiseazaIntrebareTest(i); };
+            container.appendChild(dot);
+        });
+        
+        const info = document.getElementById('test-info');
+        if(info) info.innerText = `Întrebarea ${currentIndex + 1} din ${examQuestions.length}`;
+    }
+
+    function navigareTest(dir) { 
+        salveazaRaspunsCurent(); 
+        let nextIndex = currentIndex + dir;
+        if(nextIndex < 0) nextIndex = 0;
+        if(nextIndex >= examQuestions.length) nextIndex = examQuestions.length - 1;
+        afiseazaIntrebareTest(nextIndex); 
+    }
+
+    // Ascunde inputurile de rezolvare și butonul de verificare după un răspuns corect,
+    // ca să nu permită elevului să retrimită răspuns la același exercițiu.
+    function ascundeZonaRezolvareDupaCorect() {
+        const ids = ['tabs-metode-solutie', 'input-text', 'input-poza', 'whiteboard-container', 'btn-verifica'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+    }
+
+    // Reafișează zona de rezolvare la trecerea la următorul exercițiu.
+    function reafiseazaZonaRezolvare() {
+        const btnVerifica = document.getElementById('btn-verifica');
+        if (btnVerifica) btnVerifica.style.display = 'block';
+        const tabs = document.getElementById('tabs-metode-solutie');
+        if (tabs) tabs.style.display = 'flex';
+        // Resetăm afișarea metodelor — implicit revenim pe textul scris.
+        const tInp = document.getElementById('input-text');
+        if (tInp) tInp.style.display = 'block';
+        const tPoza = document.getElementById('input-poza');
+        if (tPoza) tPoza.style.display = 'none';
+        const tTabla = document.getElementById('whiteboard-container');
+        if (tTabla) tTabla.style.display = 'none';
+    }
+
+    async function trimiteSolutie() {
+        if(!sursaCurenta) { afiseazaAlerta("Atenție", "Alege metoda prin care vrei să răspunzi (Scriu, Poză sau Tablă) și apoi apasă din nou Verifică.", "⚠️"); return; }
+
+        const btn = document.getElementById('btn-verifica');
+        btn.innerText = "⏳ Se verifică..."; btn.disabled = true;
+
+        const fd = new FormData();
+        fd.append('ecuatie', ecuatieAntrenament); 
+        fd.append('tip_exercitiu', tipAntrenament);
+        fd.append('mod', modCurent); 
+        
+        if(sursaCurenta === 'text') {
+            fd.append('metoda_solutie', 'text'); fd.append('solutie', document.getElementById('sol-text').value);
+        } else if(sursaCurenta === 'poza') {
+            fd.append('metoda_solutie', 'poza'); fd.append('imagine_solutie', document.getElementById('sol-file').files[0]);
+        } else if(sursaCurenta === 'tabla') {
+            const blob = await extrageBlobTabla();
+            fd.append('metoda_solutie', 'poza'); 
+            fd.append('imagine_solutie', blob, 'tabla.jpg');
+        }
+
+        try {
+            const r = await fetch('/verifica', {method:'POST', body:fd});
+            const d = await r.json();
+            
+            btn.innerText = "✅ Verifică Răspunsul"; btn.disabled = false;
+            const fb = document.getElementById('mesaj-feedback');
+            fb.style.display = 'block';
+            
+            if(d.status === 'corect') {
+                fb.style.backgroundColor = '#f0fff4'; fb.style.color = '#276749'; fb.style.border = '2px solid #43e97b';
+                fb.innerHTML = `<h3>✅ Răspuns Corect!</h3><p>${d.mesaj}</p>`;
+                document.getElementById('sol-text').value = "";
+                actualizeazaProgresSilent();
+
+                // Răspuns corect: ascundem zona de rezolvare ca elevul să nu reîncerce același exercițiu
+                ascundeZonaRezolvareDupaCorect();
+
+                if(modCurent !== 'test_fulger' && modCurent !== 'diagnostic') {
+                    const btnUrm = document.getElementById('btn-urmatorul');
+                    btnUrm.style.display = 'block';
+                    btnUrm.innerText = (modCurent === 'special') ? "⬅️ Înapoi la Meniu" : "➡️ Următoarea Problemă";
+                }
+            } else if(d.status === 'partial') {
+                fb.style.backgroundColor = '#fffff0'; fb.style.color = '#b7791f'; fb.style.border = '2px solid #f6e05e';
+                fb.innerHTML = `<h3>⚠️ Ești Aproape!</h3><p>${d.mesaj}</p>`;
+            } else {
+                fb.style.backgroundColor = '#fff5f5'; fb.style.color = '#c53030'; fb.style.border = '2px solid #fc8181';
+                fb.innerHTML = `<h3>❌ Răspuns Greșit</h3><p>${d.mesaj}</p>`;
+            }
+            if (window.renderMathInElement) { renderMathInElement(fb, { delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}] }); }
+        } catch(e) {
+            btn.innerText = "✅ Verifică Răspunsul"; btn.disabled = false;
+            afiseazaAlerta("Ne pare rău!", "Răspunsul tău nu a ajuns la server. Verifică conexiunea la internet și apasă din nou pe Verifică.", "🌐");
+        }
+    }
+
+    async function finalizeazaTestBatch(autoSubmit = false) {
+        salveazaRaspunsCurent(); 
+        
+        const executaTrimiterea = async () => {
+            clearInterval(timerInterval); 
+            window.isGradingActive = true; 
+
+            const btnFin = document.getElementById('btn-finalizare-test');
+            if(btnFin) btnFin.style.display = 'none';
+
+            const fd = new FormData();
+            fd.append('numar_probleme', examQuestions.length);
+            
+            if (modCurent === 'test_fulger') {
+                const mat = document.getElementById('materie-test').value;
+                fd.append('materie_macro', mat ? mat.replace('macro_', '') : 'mixt');
+            }
+            
+            examQuestions.forEach((q, i) => {
+                fd.append(`ecuatie_${i}`, q.latex || 'Necunoscut'); 
+                fd.append(`categorie_${i}`, q.categorie || 'Necunoscut');
+                fd.append(`nivel_${i}`, q.nivel || 1);
+                
+                let metodaRezolvata = q.raspuns_elev ? q.raspuns_elev.metoda : 'text';
+                fd.append(`metoda_${i}`, metodaRezolvata);
+                
+                if(metodaRezolvata === 'text') fd.append(`solutie_text_${i}`, q.raspuns_elev ? q.raspuns_elev.text : 'Nu a răspuns');
+                else if(metodaRezolvata === 'poza' && q.raspuns_elev && q.raspuns_elev.fisier) fd.append(`solutie_fisier_${i}`, q.raspuns_elev.fisier);
+                else if(metodaRezolvata === 'tabla' && q.raspuns_elev && q.raspuns_elev.tablaData) fd.append(`solutie_tabla_${i}`, q.raspuns_elev.tablaData);
+            });
+
+            try {
+                if (modCurent === 'diagnostic') {
+                    afiseazaEcran('ecran-corectare');
+                    await fetch('/lock_corectare', {method:'POST'});
+                    const r = await fetch('/evalueaza_diagnostic', {method:'POST', body:fd});
+                    const d = await r.json();
+                    
+                    window.isGradingActive = false;
+                    afiseazaEcran('ecran-principal');
+                    
+                    // ASCUNDEM ABSOLUT TOT CE ȚINE DE TESTUL ACTIV
+                    if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'none';
+                    document.getElementById('btn-abandon').style.display = 'none';
+                    document.getElementById('titlu-mod').style.display = 'none';
+                    document.getElementById('bara-test').style.display = 'none';
+                    document.getElementById('afisaj-ecuatie').style.display = 'none';
+                    document.getElementById('zona-solutie').style.display = 'none';
+                    document.getElementById('nav-test-buttons').style.display = 'none';
+                    
+                    // Afișăm exclusiv nota finală
+                    document.getElementById('rezultat-examen').style.display = 'block';
+                    document.getElementById('rezultat-vizibil').style.display = 'block';
+                    
+                    document.getElementById('final-scor').innerText = `Ai făcut ${d.corecte}/${d.total} exerciții corecte!`;
+                    document.getElementById('final-nota').innerText = `Progres inițial de start: ${d.progres_real}%`;
+                    
+                } else {
+                    afiseazaEcran('ecran-corectare');
+                    const r = await fetch('/verifica_test_batch', {method:'POST', body:fd});
+                    const d = await r.json();
+                    
+                    window.isGradingActive = false;
+                    afiseazaEcran('ecran-principal');
+                    
+                    // ASCUNDEM ABSOLUT TOT CE ȚINE DE TESTUL ACTIV
+                    if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'none';
+                    document.getElementById('btn-abandon').style.display = 'none';
+                    document.getElementById('titlu-mod').style.display = 'none';
+                    document.getElementById('bara-test').style.display = 'none';
+                    document.getElementById('afisaj-ecuatie').style.display = 'none';
+                    document.getElementById('zona-solutie').style.display = 'none';
+                    document.getElementById('nav-test-buttons').style.display = 'none';
+                    
+                    // Afișăm exclusiv nota finală
+                    document.getElementById('rezultat-examen').style.display = 'block';
+                    document.getElementById('rezultat-vizibil').style.display = 'block';
+                    document.getElementById('final-scor').innerText = `Scor: ${d.scor}/${totalIntrebari}`;
+                    document.getElementById('final-nota').innerText = `Nota ${d.nota}`;
+                }
+            } catch(e) {
+                window.isGradingActive = false;
+                afiseazaEcran('ecran-principal');
+                if (document.getElementById('header-elev')) document.getElementById('header-elev').style.display = 'none';
+                document.getElementById('btn-abandon').style.display = 'none';
+                document.getElementById('titlu-mod').style.display = 'none';
+                document.getElementById('bara-test').style.display = 'none';
+                document.getElementById('afisaj-ecuatie').style.display = 'none';
+                document.getElementById('zona-solutie').style.display = 'none';
+                
+                document.getElementById('rezultat-examen').style.display = 'block';
+                document.getElementById('rezultat-vizibil').style.display = 'none';
+                afiseazaAlerta("Eroare", "Sistemul a întâmpinat o problemă de conexiune. Apasă butonul de anulare și încearcă din nou.", "❌");
+            }
+            
+            // La final curățăm memoria testului
+            modCurent = ""; testInPauza = false; modSalvat = ""; examQuestions = [];
+            stergeTestPauzat(usernameCurent);
+        };
+
+        if (!autoSubmit) {
+            afiseazaConfirmare("Finalizare Test", "Ești sigur că vrei să trimiți răspunsurile spre corectare?", "✅ Trimite", executaTrimiterea);
+        } else {
+            executaTrimiterea();
+        }
+    }
+
+    let clasaElevCurent = ""; // Memorie pentru clasa elevului, utilă la refresh
+    let literaElevCurent = "A";
+
+    async function incarcaClasa() {
+        const res = await fetch('/api/elevi');
+        const elevi = await res.json();
+
+        // Sumar al elevilor cu lacune detectate, afișat deasupra tabelului.
+        const eleviCuLacune = elevi.filter(e => (e.numar_alerte || 0) > 0);
+        let sumarLacune = '';
+        if (eleviCuLacune.length > 0) {
+            const lista = eleviCuLacune.map(e => {
+                const alerte = (e.alerte_lacune || []).map(a => `<li style="margin: 2px 0;">${a}</li>`).join('');
+                return `<div style="margin-bottom: 10px;"><b>${e.nume}</b> (clasa a ${e.clasa}-a ${e.litera || 'A'})<ul style="margin: 4px 0 0 18px; padding: 0;">${alerte}</ul></div>`;
+            }).join('');
+            sumarLacune = `<div style="background:#fff5f5; border-left:5px solid #fc8181; padding:14px 18px; border-radius:10px; margin-bottom:18px;">
+                <h3 style="margin:0 0 10px 0; color:#c53030; font-size:16px;">⚠️ Atenție: ${eleviCuLacune.length} ${eleviCuLacune.length === 1 ? 'elev are' : 'elevi au'} lacune detectate</h3>
+                ${lista}
+            </div>`;
+        }
+        document.getElementById('sumar-lacune-clasa').innerHTML = sumarLacune;
+
+        let html = `<tr><th>Nume</th><th>Clasa</th><th>Progres/Notă</th><th>Alerte</th><th>Acțiune</th></tr>`;
+
+        elevi.forEach(e => {
+            let litera = e.litera ? e.litera : 'A';
+            let clasaFormatata = `a ${e.clasa}-a ${litera}`;
+            let badgeAlerte = (e.numar_alerte || 0) > 0
+                ? `<span title="Lacune detectate" style="background:#fed7d7; color:#9b2c2c; padding:4px 10px; border-radius:8px; font-weight:bold; font-size:14px;">⚠️ ${e.numar_alerte}</span>`
+                : `<span style="color:#a0aec0; font-size:14px;">—</span>`;
+
+            html += `<tr>
+                        <td><b>${e.nume}</b></td>
+                        <td><span style="background:#edf2f7; color:#4a5568; padding:4px 10px; border-radius:8px; font-weight:bold; font-size:14px;">${clasaFormatata}</span></td>
+                        <td>${e.progres}% (Nota ${e.nota_finala})</td>
+                        <td>${badgeAlerte}</td>
+                        <td><button class="btn-primary" style="padding: 8px 16px;" onclick="deschideDosar(${e.id}, '${e.clasa}', '${litera}')">Dosar</button></td>
+                     </tr>`;
+        });
+        document.getElementById('tabel-elevi').innerHTML = html;
+    }
+
+    async function deschideDosar(id, clasaElev = null, literaElev = null) {
+        dosarElevCurent = id;
+        
+        if (clasaElev) {
+            clasaElevCurent = clasaElev; 
+            literaElevCurent = literaElev;
+        }
+
+        document.getElementById('prof-lista').style.display = 'none';
+        document.getElementById('prof-dosar').style.display = 'block';
+        
+        const res = await fetch(`/api/elev/${id}`);
+        const data = await res.json();
+        
+        document.getElementById('dosar-nume').innerText = data.nume;
+        
+        const badgeClasa = document.getElementById('dosar-clasa');
+        if (badgeClasa && clasaElevCurent) {
+            badgeClasa.innerText = `Clasa a ${clasaElevCurent}-a ${literaElevCurent}`;
+            badgeClasa.style.display = 'inline-block';
+        }
+        
+        document.getElementById('dosar-progres').innerText = data.progres;
+        document.getElementById('dosar-nota-finala').innerText = data.nota_finala;
+        setTimeout(() => { document.getElementById('dosar-bara').style.width = data.progres + '%'; }, 100);
+
+        // --- AFIȘARE ALERTE LACUNE ---
+        const divAlerte = document.getElementById('dosar-alerte-lacune');
+        const listaAlerte = document.getElementById('lista-lacune');
+        if (data.alerte_lacune && data.alerte_lacune.length > 0) {
+            listaAlerte.innerHTML = data.alerte_lacune.map(alerta => `<li>${alerta}</li>`).join('');
+            divAlerte.style.display = 'block';
+        } else {
+            divAlerte.style.display = 'none';
+            listaAlerte.innerHTML = '';
+        }
+
+        // --- GRAFICE CHART.JS ---
+        // Curățăm graficele vechi (dacă există) pentru a nu se suprapune
+        if (chartRadarInstanta) chartRadarInstanta.destroy();
+        if (chartLineInstanta) chartLineInstanta.destroy();
+
+        // Desenăm Graficul Radar (Puncte Forte / Slabe)
+        const ctxRadar = document.getElementById('graficRadar').getContext('2d');
+        chartRadarInstanta = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Aritmetică', 'Algebră', 'Geometrie'],
+                datasets: [{
+                    label: 'Nivel Progres (%)',
+                    data: [
+                        data.progres_detaliat.Aritmetică || 0, 
+                        data.progres_detaliat.Algebră || 0, 
+                        data.progres_detaliat.Geometrie || 0
+                    ],
+                    backgroundColor: 'rgba(102, 126, 234, 0.4)',
+                    borderColor: '#667eea',
+                    pointBackgroundColor: '#764ba2',
+                    borderWidth: 2
+                }]
+            },
+            options: { scales: { r: { min: 0, max: 100, ticks: { stepSize: 20 } } }, maintainAspectRatio: false }
+        });
+
+        // Desenăm Graficul Liniar (Evoluția Notelor)
+        // Folosim note_grafic care vine ordonat ASCENDENT (cele mai vechi în stânga,
+        // cele mai recente în dreapta). Tabelul `data.note` este ordonat invers (cele
+        // mai recente sus) și nu trebuie folosit pentru axa cronologică.
+        const ctxLine = document.getElementById('graficLiniar').getContext('2d');
+        const sursaGrafic = data.note_grafic || [];
+        const noteLables = sursaGrafic.map(n => n.data);
+        const noteValues = sursaGrafic.map(n => n.valoare);
+        
+        chartLineInstanta = new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: noteLables.length > 0 ? noteLables : ['Nicio notă'],
+                datasets: [{
+                    label: 'Note Obținute',
+                    data: noteValues.length > 0 ? noteValues : [0],
+                    borderColor: '#43e97b',
+                    backgroundColor: 'rgba(67, 233, 123, 0.2)',
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 5
+                }]
+            },
+            options: { 
+                scales: { y: { min: 1, max: 10, ticks: { stepSize: 1 } } }, 
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // --- AFIȘARE NOTE ȘI ISTORIC ---
+        if(data.note.length > 0) {
+            document.getElementById('dosar-note-lista').innerHTML = data.note.map(n => 
+                `<span class="badge-nota" style="display: inline-flex; align-items: center; padding: 8px 14px; gap: 10px;">
+                    <span>${n.materie}: <b>${n.valoare}</b></span>
+                    <small style="opacity:0.8; border-left: 1px solid rgba(255,255,255,0.3); padding-left: 10px;"> ${n.acordata_de || 'AI'}</small>
+                    <button onclick="stergeNota(${n.id})" title="Șterge Nota" style="background: transparent; border: none; color: #ffcccc; font-size: 16px; padding: 0; width: auto; cursor: pointer; transition: 0.2s;">✖</button>
+                </span>`
+            ).join('');
+        } else {
+            document.getElementById('dosar-note-lista').innerHTML = "<span style='color:#a0aec0;'>Nicio notă trecută.</span>";
+        }
+        randeazaIstoric(data.istoric, 'dosar-istoric-lista');
+    }
+
+    function inchideDosar() { document.getElementById('prof-dosar').style.display = 'none'; document.getElementById('prof-lista').style.display = 'block'; }
+
+    async function salveazaNota() {
+        const mat = document.getElementById('dosar-materie').value; const val = document.getElementById('dosar-valoare').value;
+        if(!val) return;
+        const notaInt = parseInt(val);
+        if (notaInt < 1 || notaInt > 10) { afiseazaAlerta("Eroare", "❌ Te rog să introduci o notă validă, între 1 și 10!", "❌"); document.getElementById('dosar-valoare').value = ""; return; }
+        const res = await fetch('/api/adauga_nota', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ elev_id: dosarElevCurent, materie: mat, valoare: notaInt }) });
+        const data = await res.json();
+        if (data.eroare) { afiseazaAlerta("Eroare", data.eroare, "❌"); return; }
+        document.getElementById('dosar-valoare').value = ""; deschideDosar(dosarElevCurent); incarcaClasa(); 
+    }
+
+    async function stergeNota(id_nota) {
+        afiseazaConfirmare("Ștergere Notă", "Ești sigur că vrei să ștergi această notă?", "🗑️ Șterge", async () => {
+            try {
+                const res = await fetch(`/api/sterge_nota/${id_nota}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok || data.eroare) {
+                    afiseazaAlerta("Ștergere neautorizată", data.eroare || "Această notă nu poate fi ștearsă.", "🔒");
+                    return;
+                }
+                deschideDosar(dosarElevCurent);
+                incarcaClasa();
+            } catch (e) {
+                afiseazaAlerta("Ne pare rău!", "Nu am putut ajunge la server. Verifică internetul și încearcă din nou.", "🌐");
+            }
+        });
+    }
+
+    function toggleChat() { 
+        const f = document.getElementById('chat-fereastra');
+        f.style.transform = f.style.transform === 'scale(1)' ? 'scale(0)' : 'scale(1)'; f.style.opacity = f.style.opacity === '1' ? '0' : '1'; f.style.pointerEvents = f.style.pointerEvents === 'all' ? 'none' : 'all';
+    }
+    function dacaApasEnter(e) { if (e.key === 'Enter') trimiteMesajChat(); }
+
+    async function trimiteMesajChat() {
+        const input = document.getElementById('chat-input'); const text = input.value.trim();
+        if (!text) return;
+        const container = document.getElementById('chat-mesaje');
+        const divElev = document.createElement('div'); divElev.className = 'mesaj-elev'; divElev.innerText = text; container.appendChild(divElev);
+        input.value = ''; container.scrollTop = container.scrollHeight;
+        const divLoad = document.createElement('div'); divLoad.className = 'mesaj-ai'; divLoad.id = 'chat-loading'; divLoad.innerText = 'Gândește... 🤔'; container.appendChild(divLoad); container.scrollTop = container.scrollHeight;
+
+        try {
+            const res = await fetch('/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ mesaj: text }) });
+            const data = await res.json(); document.getElementById('chat-loading').remove();
+            const divAI = document.createElement('div'); divAI.className = 'mesaj-ai';
+            if (data.raspuns) {
+                divAI.innerHTML = data.raspuns;
+            } else {
+                // Erorile tehnice de la server sunt înlocuite cu un mesaj prietenos.
+                divAI.style.color = '#c53030';
+                divAI.innerText = "Hopa! Asistentul s-a împiedicat puțin. Încearcă din nou în câteva secunde — dacă insistă, dă click pe ✖ și redeschide chatul.";
+            }
+            container.appendChild(divAI);
+            if (window.renderMathInElement) renderMathInElement(divAI, { delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}] });
+            container.scrollTop = container.scrollHeight;
+        } catch (e) {
+            document.getElementById('chat-loading').remove();
+            const err = document.createElement('div'); err.className = 'mesaj-ai'; err.style.color = '#c53030';
+            err.innerText = "Nu te-am putut auzi de data asta — pare să fie o problemă cu conexiunea. Verifică internetul și încearcă din nou.";
+            container.appendChild(err);
+        }
+    }
+
+function deschideSetari() {
+    document.getElementById('modal-setari').style.display = 'flex';
+    document.getElementById('setari-parola').value = '';
+
+    // Pentru contul de admin de sistem (username==='admin') blocăm orice editare.
+    const esteAdminSistem = usernameCurent === 'admin';
+    const idsBlocate = ['setari-nume', 'setari-username', 'setari-parola', 'setari-clasa', 'setari-poza'];
+    idsBlocate.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.disabled = esteAdminSistem;
+            el.style.opacity = esteAdminSistem ? '0.55' : '1';
+            el.style.cursor = esteAdminSistem ? 'not-allowed' : '';
+        }
+    });
+
+    const bannerBloc = document.getElementById('setari-admin-blocat');
+    const btnSalveaza = document.getElementById('btn-salveaza-setari');
+    if (bannerBloc) bannerBloc.style.display = esteAdminSistem ? 'block' : 'none';
+    if (btnSalveaza) btnSalveaza.style.display = esteAdminSistem ? 'none' : 'block';
+}
+
+    async function salveazaSetari() {
+        const btn = document.getElementById('btn-salveaza-setari');
+        if (!btn) return;
+
+        const fd = new FormData();
+        fd.append('nume', document.getElementById('setari-nume').value.trim());
+        fd.append('username', document.getElementById('setari-username').value.trim());
+        fd.append('clasa', document.getElementById('setari-clasa').value);
+        const parola = document.getElementById('setari-parola').value.trim();
+        if (parola) fd.append('parola', parola);
+        const stergePoza = document.getElementById('setari-sterge-poza');
+        if (stergePoza && stergePoza.checked) {
+            // Trimitem flag-ul de ștergere; serverul ignoră fișierul în acest caz.
+            fd.append('sterge_poza', 'true');
+        } else {
+            const fisier = document.getElementById('setari-poza').files[0];
+            if (fisier) fd.append('poza_profil', fisier);
+        }
+
+        const textOriginal = btn.innerText;
+        btn.innerText = "Se salvează...";
+        btn.disabled = true;
+
+        try {
+            const r = await fetch('/update_profile', { method: 'POST', body: fd });
+            const d = await r.json();
+            if (d.succes) {
+                document.getElementById('modal-setari').style.display = 'none';
+                // Resetăm checkbox-ul și câmpul de fișier ca să nu rămână bifate.
+                const cb = document.getElementById('setari-sterge-poza');
+                if (cb) cb.checked = false;
+                const fInp = document.getElementById('setari-poza');
+                if (fInp) fInp.value = '';
+                verificaStatus();
+            } else if (d.eroare) {
+                afiseazaAlerta("Eroare", d.eroare, "❌");
+            }
+        } catch(e) {
+            afiseazaAlerta("Eroare", "Eroare la salvarea setărilor.", "❌");
+        } finally {
+            btn.innerText = textOriginal;
+            btn.disabled = false;
+        }
+    }
+
+    async function incarcaTema() {
+        const text = document.getElementById('tema-text').value.trim();
+        const file = document.getElementById('tema-poza').files[0];
+        const btn = document.getElementById('btn-incarca-tema');
+
+        if(!text && !file) {
+            afiseazaAlerta("Mai am nevoie de ceva!", "Ca să te pot ajuta, scrie ecuația în câmpul de text sau alege o poză cu ea.", "📝");
+            return;
+        }
+
+        const descMod = document.getElementById('descriere-mod');
+        if (descMod) descMod.style.display = 'none';
+        btn.innerText = "⏳ AI citește imaginea...";
+        btn.disabled = true;
+
+        if(file) {
+            const fd = new FormData(); fd.append('imagine', file);
+            try {
+                const r = await fetch('/extrage_ecuatie', {method:'POST', body:fd}); 
+                const d = await r.json();
+                if(d.eroare) {
+                    afiseazaAlerta("Hopa!", "Nu am putut citi ecuația din imagine. Încearcă cu o fotografie mai clară sau scrie-o direct în câmpul de text.", "📷");
+                    btn.innerText = "✅ Încarcă Tema";
+                    btn.disabled = false;
+                    return;
+                }
+                ecuatieAntrenament = d.latex;
+                tipAntrenament = d.tip || 'aleatoriu';
+                lanseazaTema(false);
+            } catch(e) {
+                afiseazaAlerta("Ne pare rău!", "Citirea imaginii nu a reușit. Verifică internetul sau încearcă cu o poză diferită.", "🌐");
+            }
+        } else { 
+            ecuatieAntrenament = text; 
+            tipAntrenament = 'aleatoriu'; 
+            lanseazaTema(true);
+        }
+        btn.innerText = "✅ Încarcă Tema"; 
+        btn.disabled = false;
+    }
+
+    function lanseazaTema(esteTextManual = false) {
+        document.getElementById('setup-tema').style.display = 'none';
+        document.getElementById('afisaj-ecuatie').style.display = 'block';
+        document.getElementById('zona-solutie').style.display = 'block';
+        document.getElementById('eticheta-nivel').style.display = 'none';
+        // Reafișăm zona de rezolvare în caz că a fost ascunsă de un răspuns corect anterior.
+        reafiseazaZonaRezolvare();
+        
+        document.getElementById('tema-text').value = ''; 
+        document.getElementById('tema-poza').value = ''; 
+        document.getElementById('mesaj-feedback').style.display = 'none'; 
+        document.getElementById('btn-urmatorul').style.display = 'none';
+        
+        let ecPura = ecuatieAntrenament.replace('\\begin{equation}', '').replace('\\end{equation}', '').trim();
+
+        if (esteTextManual) {
+            // Convertim text simplu cu notații uzuale (sqrt, fracții, comparații, ^) în LaTeX
+            ecPura = formateazaTextLaLatex(ecPura);
+            // Actualizăm și ecuația trimisă mai departe, ca să se salveze în istoric tot în formă LaTeX
+            ecuatieAntrenament = ecPura;
+        }
+
+        const textContainer = document.getElementById('text-ecuatie');
+        textContainer.style.fontFamily = "";
+
+        katex.render(ecPura, textContainer, {displayMode:true, throwOnError:false});
+    }
+
+    function urmatorulExercitiu() {
+        document.getElementById('mesaj-feedback').style.display = 'none'; document.getElementById('btn-urmatorul').style.display = 'none';
+        reafiseazaZonaRezolvare();
+        if (modCurent === 'special') { inapoiLaStart(); } else if (modCurent === 'tema') {
+            document.getElementById('afisaj-ecuatie').style.display = 'none'; document.getElementById('zona-solutie').style.display = 'none'; document.getElementById('setup-tema').style.display = 'block'; reseteazaInputuri();
+        } else { obtineEcuatie(); }
+    }
+
+    async function actualizeazaProgresSilent() {
+        try {
+            const r = await fetch('/status'); const d = await r.json();
+            if(d.logat && !d.is_admin) { document.getElementById('afisaj-progres-text').innerText = d.progres_global + "%"; document.getElementById('afisaj-nota-finala').innerText = d.nota_finala; document.getElementById('bara-progres-global').style.width = d.progres_global + "%"; }
+        } catch(e) {}
+    }
+
+    const canvas = document.getElementById('whiteboard'); const ctx = canvas.getContext('2d');
+    let painting = false; let isEraser = false;
+
+    function setEraser(state) {
+        isEraser = state; const btnCreion = document.getElementById('btn-creion'); const btnGuma = document.getElementById('btn-guma');
+        if (!btnCreion || !btnGuma) return;
+        if(state) { btnGuma.style.background = "#1a365d"; btnGuma.style.color = "white"; btnCreion.style.background = "white"; btnCreion.style.color = "black"; } 
+        else { btnCreion.style.background = "#1a365d"; btnCreion.style.color = "white"; btnGuma.style.background = "white"; btnGuma.style.color = "black"; }
+    }
+
+    function clearCanvas() { ctx.fillStyle = "white"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    function incepeDesen(e) { painting = true; ctx.beginPath(); draw(e); }
+    function terminaDesen() { painting = false; ctx.beginPath(); }
+
+    function draw(e) {
+        if (!painting) return;
+        const rect = canvas.getBoundingClientRect();
+        let clientX = e.clientX || (e.touches && e.touches[0].clientX); let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        let x = clientX - rect.left; let y = clientY - rect.top;
+        ctx.lineWidth = isEraser ? 45 : 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = isEraser ? "white" : "black";
+        ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+    }
+
+    canvas.addEventListener('mousedown', incepeDesen); canvas.addEventListener('mouseup', terminaDesen); canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('touchstart', (e) => { incepeDesen(e); e.preventDefault(); }, {passive: false}); canvas.addEventListener('touchend', terminaDesen); canvas.addEventListener('touchmove', (e) => { draw(e); e.preventDefault(); }, {passive: false});
+
+    async function extrageBlobTabla() { 
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9); 
+        return await (await fetch(dataUrl)).blob(); 
+    }
+
+    async function forteazaDeblocare() {
+        // Oprim cronometrul care tot caută starea serverului
+        if (typeof pollStatusTimer !== 'undefined') {
+            clearTimeout(pollStatusTimer);
+        }
+
+        // CRITIC: scoatem flag-ul de grading, altfel verificaStatus
+        // returnează imediat și rămânem cu ecran alb
+        window.isGradingActive = false;
+
+        // Anunțăm serverul să spargă lacătul sesiunii
+        try {
+            await fetch('/unlock_corectare', {method: 'POST'});
+        } catch(e) { /* dacă pică networkul, oricum continuăm să resetăm UI-ul */ }
+
+        // Resetăm aplicația și ne întoarcem la meniul principal
+        document.getElementById('ecran-corectare').style.display = 'none';
+        modCurent = "";
+        testInPauza = false;
+        examQuestions = [];
+        modSalvat = "";
+        currentIndex = 0;
+        verificaStatus();
+    }
+
+    async function pornesteProblemaSaptamanii() {
+        const r = await fetch('/get_problema_saptamanii'); const d = await r.json();
+        if(d.facuta) { afiseazaAlerta("🌟 Bravo!", "Ai rezolvat deja problema acestei săptămâni. Revino lunea viitoare!", "🏆"); return; }
+        modCurent = 'special'; pornesteMod('special'); reseteazaInputuri();
+        document.getElementById('titlu-mod').innerText = "🔥 Problema Săptămânii"; document.getElementById('afisaj-ecuatie').style.display = 'flex'; document.getElementById('zona-solutie').style.display = 'block';
+        const descMod = document.getElementById('descriere-mod');
+        if (descMod) descMod.style.display = 'none';
+        // Reafișăm zona de rezolvare în caz că a fost ascunsă de un răspuns corect anterior.
+        reafiseazaZonaRezolvare();
+        ecuatieAntrenament = d.latex; tipAntrenament = 'aleatoriu';
+        katex.render(d.latex, document.getElementById('text-ecuatie'), {displayMode:true, throwOnError:false});
+    }
+
+let claseSelectate = [];
+
+    async function deschideGestionareClase() {
+        try {
+            const res = await fetch('/api/profesor/clase');
+            const data = await res.json();
+            claseSelectate = data.clase || [];
+            rendereazaClaseInModal();
+            document.getElementById('modal-clase-prof').style.display = 'flex';
+        } catch (e) {
+            afiseazaAlerta("Eroare", "Eroare la preluarea claselor.", "❌");
+        }
+    }
+
+    function rendereazaClaseInModal() {
+        const container = document.getElementById('lista-clase-active');
+        if (claseSelectate.length === 0) {
+            container.innerHTML = '<span style="color:#a0aec0; font-size: 14px;">Nu ai adăugat nicio clasă încă.</span>';
+            return;
+        }
+        container.innerHTML = claseSelectate.map((c, i) => `
+            <span class="badge-nota" style="background:#edf2f7; color:#1a365d; display:flex; align-items:center; gap:8px; padding: 8px 12px; font-size: 14px;">
+                ${c} 
+                <b onclick="eliminaClasa(${i})" style="cursor:pointer; color:#fc8181; font-size:18px; line-height: 1;">×</b>
+            </span>
+        `).join('');
+    }
+
+    function adaugaClasaInLista() {
+        const nr = document.getElementById('add-clasa-nr').value;
+        const lit = document.getElementById('add-clasa-litera').value;
+        const clasaCompleta = nr + lit; 
+        
+        if (!claseSelectate.includes(clasaCompleta)) {
+            claseSelectate.push(clasaCompleta);
+            rendereazaClaseInModal();
+        }
+    }
+
+    function eliminaClasa(index) {
+        claseSelectate.splice(index, 1);
+        rendereazaClaseInModal();
+    }
+
+    async function salveazaClaseProfesor() {
+        try {
+            const btn = document.querySelector('#modal-clase-prof .btn-primary');
+            btn.innerText = "⏳ Se salvează...";
+            
+            await fetch('/api/profesor/clase', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ clase: claseSelectate })
+            });
+            
+            document.getElementById('modal-clase-prof').style.display = 'none';
+            btn.innerText = "💾 Salvează";
+            
+            incarcaClasa(); 
+        } catch(e) {
+            afiseazaAlerta("Eroare", "Eroare la salvarea claselor.", "❌");
+            document.querySelector('#modal-clase-prof .btn-primary').innerText = "💾 Salvează";
+        }
+    }
+</script>
+</body>
+</html>

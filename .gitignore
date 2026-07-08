@@ -1,0 +1,34 @@
+# Secrete: NU se comit niciodata
+.env
+
+# Mediu virtual Python
+licenta/
+venv/
+.venv/
+
+# Baza vectoriala ChromaDB (se regenereaza cu backend/creeaza_manuale.py)
+db_manuale/
+
+# Fisiere generate local
+tutor.db
+__pycache__/
+*.pyc
+
+# Continut cu drepturi de autor (manualele nu se distribuie)
+manuale/*.pdf
+
+# Date utilizatori (poze de profil, rezolvari incarcate)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Fisiere mari / documente personale (raman doar local)
+*.mov
+Licenta.docx
+Prezentare.pptx
+Documentatie.pdf
+teste_50_exercitii.md
+
+# Junk sistem de operare / editoare
+.DS_Store
+~$*
+*.bak
