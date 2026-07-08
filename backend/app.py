@@ -42,12 +42,26 @@ app = Flask(__name__,
 # (o singură rulare — la restart sesiunile vechi devin invalide, ceea ce e OK în dev)
 app.secret_key = os.getenv('SECRET_KEY') or os.urandom(32)
 
-basedir = os.path.abspath(os.path.dirname(__file__))
-db_user = quote_plus(os.getenv('DB_USER', ''))
-db_pass = quote_plus(os.getenv('DB_PASS', ''))
-db_name = os.getenv('DB_NAME', '')
-db_host = os.getenv('DB_HOST', 'localhost')
-app.config['SQLALCHEMY_DATABASE_URI'] = f'postgresql://{db_user}:{db_pass}@{db_host}/{db_name}'
+# MOD DEMO (DEMO_MODE=1): folosit pentru deployment public de prezentare.
+# Populeaza automat baza cu conturi si date demo si afiseaza credentialele pe pagina de login.
+DEMO_MODE = os.getenv('DEMO_MODE', '0') == '1'
+
+# Configurarea bazei de date, in ordinea prioritatii:
+#   1. DATABASE_URL — oferit automat de platformele de hosting (Render, Railway etc.)
+#   2. PostgreSQL local, construit din DB_USER / DB_PASS / DB_NAME / DB_HOST
+#   3. SQLite (zero configurare) — pentru modul demo sau dezvoltare rapida fara Postgres
+database_url = os.getenv('DATABASE_URL', '')
+if database_url:
+    # SQLAlchemy cere schema 'postgresql://', dar unele platforme dau 'postgres://'
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url.replace('postgres://', 'postgresql://', 1)
+elif os.getenv('DB_USER'):
+    db_user = quote_plus(os.getenv('DB_USER', ''))
+    db_pass = quote_plus(os.getenv('DB_PASS', ''))
+    db_name = os.getenv('DB_NAME', '')
+    db_host = os.getenv('DB_HOST', 'localhost')
+    app.config['SQLALCHEMY_DATABASE_URI'] = f'postgresql://{db_user}:{db_pass}@{db_host}/{db_name}'
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{os.path.join(BASE_DIR, 'tutor.db')}"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = os.path.join(BASE_DIR, 'static', 'uploads')
 
@@ -67,6 +81,46 @@ with app.app_context():
         )
         db.session.add(profesor)
         db.session.commit()
+
+    # MOD DEMO: populam baza cu un profesor si cativa elevi cu date realiste,
+    # ca vizitatorii sa poata explora aplicatia imediat, fara sa creeze conturi.
+    if DEMO_MODE and not Elev.query.first():
+        prof_demo = Profesor(
+            username="profesor", nume="Prof. Demo",
+            parola=generate_password_hash("demo1234", method=PASS_HASH_METHOD),
+            clase_alocate='["6A"]'
+        )
+        db.session.add(prof_demo)
+
+        elevi_demo = [
+            ("elev",           "Elev Demo",      62, 55, 48),
+            ("maria.pop",      "Maria Pop",      85, 78, 90),
+            ("andrei.ionescu", "Andrei Ionescu", 40, 25, 33),
+            ("ioana.marin",    "Ioana Marin",    70, 66, 52),
+        ]
+        for username, nume, p_arit, p_alg, p_geo in elevi_demo:
+            e = Elev(
+                username=username, nume=nume,
+                parola=generate_password_hash("demo1234", method=PASS_HASH_METHOD),
+                clasa=6, litera="A", test_initial_completat=True
+            )
+            db.session.add(e)
+            db.session.flush()  # obtinem e.id inainte de commit
+            for mat, niv in [('macro_aritmetica', p_arit), ('macro_algebra', p_alg), ('macro_geometrie', p_geo)]:
+                db.session.add(Progres(elev_id=e.id, materie=mat, nivel=niv))
+            db.session.add(Nota(
+                elev_id=e.id, materie="[Test Plasament] Inițial",
+                valoare=max(1, min(10, (p_arit + p_alg + p_geo) // 30)),
+                acordata_de="Sistem Testare"
+            ))
+            db.session.add(Istoric(
+                elev_id=e.id, materie="fractii_ordinare",
+                enunt="Calculează: 1/2 + 1/3", tip_rezolvare="text",
+                rezolvare_elev="5/6", status="corect",
+                feedback_ai="Corect! Ai adus fracțiile la același numitor și ai adunat corect."
+            ))
+        db.session.commit()
+        print("✅ Mod demo activ: conturi 'elev' / 'profesor' (parola: demo1234)")
 
 cheie_secreta = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=cheie_secreta) if cheie_secreta else None
@@ -118,11 +172,18 @@ def genereaza_cu_retry(contents, model=None):
     # Toate modelele și toate retry-urile au eșuat
     raise ultima_eroare
 
-embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2", google_api_key=cheie_secreta)
-vector_db = Chroma(
-    persist_directory=os.path.join(BASE_DIR, "db_manuale"), 
-    embedding_function=embeddings
-)
+# Componenta RAG este optionala: daca lipseste cheia API sau baza vectoriala nu poate
+# fi initializata (ex. pe un server de demo fara manuale), aplicatia porneste normal,
+# doar ca asistentul chat raspunde fara fragmente din manual.
+vector_db = None
+try:
+    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2", google_api_key=cheie_secreta)
+    vector_db = Chroma(
+        persist_directory=os.path.join(BASE_DIR, "db_manuale"),
+        embedding_function=embeddings
+    )
+except Exception as e:
+    print(f"⚠️ RAG dezactivat (nu s-a putut initializa baza vectoriala): {e}")
 
 MACRO_DICT = {
     'macro_aritmetica': ['adunare_scadere', 'inmultire_impartire', 'ordinea_op', 'unitati_masura', 'probleme_text'],
@@ -250,7 +311,7 @@ def calculeaza_progres_si_nota(elev_id):
 # ==========================================
 @app.route('/')
 def index(): 
-    return render_template('testare.html')
+    return render_template('testare.html', demo_mode=DEMO_MODE)
 
 @app.route('/login', methods=['POST'])
 def login():

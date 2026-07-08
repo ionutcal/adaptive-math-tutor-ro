@@ -669,6 +669,13 @@
         <h2 id="auth-titlu">Bun venit</h2>
         <p style="margin-bottom: var(--s-6); color: var(--text-muted); font-size: 14px;">Introdu datele tale pentru a continua</p>
         <div id="form-login">
+            {% if demo_mode %}
+            <div style="background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.3); border-radius: 10px; padding: 10px 14px; margin-bottom: var(--s-5); font-size: 13px; text-align: left;">
+                🧪 <b>Versiune demo</b> — poți intra direct cu:<br>
+                Elev: <b>elev</b> / <b>demo1234</b><br>
+                Profesor: <b>profesor</b> / <b>demo1234</b>
+            </div>
+            {% endif %}
             <input type="text" id="login-username" class="input-auth" placeholder="Utilizator">
             <input type="password" id="login-parola" class="input-auth" placeholder="Parolă">
             <button class="btn-primary" onclick="logare()">Intră în cont</button>

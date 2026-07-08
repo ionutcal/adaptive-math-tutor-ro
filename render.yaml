@@ -1,0 +1,24 @@
+# Configurare deployment Render (https://render.com) — plan gratuit.
+# Deploy: New > Blueprint in dashboard-ul Render, apoi selecteaza acest repo.
+# Singura variabila care trebuie completata manual este GEMINI_API_KEY.
+
+services:
+  - type: web
+    name: adaptive-math-tutor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # workers=1 + threads: instanta free are 512MB RAM; timeout mare pentru
+    # corectarea testelor batch, care face mai multe apeluri Gemini succesive.
+    startCommand: gunicorn --chdir backend app:app --workers 1 --threads 8 --timeout 300
+    envVars:
+      - key: DEMO_MODE
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false          # se introduce manual in dashboard, nu se comite
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.11.9"

@@ -4,6 +4,17 @@ An AI-powered adaptive learning platform for mathematics (grades 4–8), built a
 
 The app is in Romanian and aligned with the Romanian national math curriculum.
 
+## 🔗 Live demo
+
+**Try it here: [adaptive-math-tutor.onrender.com](https://adaptive-math-tutor.onrender.com)** — no account needed:
+
+| Role | Username | Password |
+|---|---|---|
+| Student | `elev` | `demo1234` |
+| Teacher | `profesor` | `demo1234` |
+
+> Hosted on Render's free tier: the first request after a period of inactivity takes ~30–50 s while the server wakes up. Demo data resets periodically. The textbook-grounded chat (RAG) is disabled in the demo for copyright reasons.
+
 ## Demo
 
 **Student experience** — placement test, adaptive exercises, solving by text / photo upload / drawing board, AI chat assistant:
@@ -84,6 +95,12 @@ python backend/app.py       # http://localhost:5001
 ```
 
 > **Note:** the textbook PDFs and the generated ChromaDB index are not included in this repository for copyright reasons. The app works without them — only the chat assistant's textbook grounding is disabled.
+
+Without PostgreSQL configured, the app automatically falls back to a local SQLite database — handy for a quick look. Set `DEMO_MODE=1` in `.env` to auto-seed demo accounts (`elev` / `profesor`, password `demo1234`).
+
+## Deploying your own instance
+
+The repo includes a `render.yaml` blueprint for [Render](https://render.com)'s free tier. Fork the repo, create a new *Blueprint* in Render pointing at it, and set `GEMINI_API_KEY` and `ADMIN_PASSWORD` when prompted. `DEMO_MODE=1` is preconfigured: the instance uses SQLite and seeds demo accounts on boot, so no external database is needed.
 
 ## About
 
