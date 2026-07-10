@@ -619,6 +619,33 @@
             .header-profil { flex-direction: column; }
             h1 { font-size: 26px; }
             h2 { font-size: 20px; }
+
+            /* iOS face zoom automat pe inputuri cu font sub 16px — prevenim asta */
+            input, select, textarea { font-size: 16px !important; }
+
+            /* Ecuatiile lungi (KaTeX) nu incap pe ecran ingust: scroll orizontal */
+            #afisaj-ecuatie { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+
+            /* Butoanele pentru metoda de raspuns (Scriu / Poza / Tabla) pe randuri */
+            #tabs-metode-solutie { flex-wrap: wrap; }
+
+            /* Chat-ul ocupa aproape tot ecranul pe telefon */
+            .chat-widget { right: 16px; bottom: 16px; }
+            .chat-fereastra {
+                width: calc(100vw - 32px);
+                max-width: 360px;
+                height: min(480px, 65vh);
+            }
+
+            /* Tabelul profesorului se deruleaza orizontal in loc sa se striveasca */
+            .tabel-admin { min-width: 560px; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: var(--s-4); }
+            .sectiune-start { grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
+            .landing-features { grid-template-columns: 1fr; }
+            h1 { font-size: 22px; }
         }
         /* --- Overlay de incarcare global --- */
         #loading-overlay {
@@ -2798,7 +2825,10 @@ function deschideSetari() {
         if (!painting) return;
         const rect = canvas.getBoundingClientRect();
         let clientX = e.clientX || (e.touches && e.touches[0].clientX); let clientY = e.clientY || (e.touches && e.touches[0].clientY);
-        let x = clientX - rect.left; let y = clientY - rect.top;
+        // Convertim coordonatele ecranului in coordonatele bitmap-ului canvas-ului:
+        // pe mobil canvas-ul e scalat prin CSS (width:100%), altfel desenul ar fi decalat.
+        const scaleX = canvas.width / rect.width; const scaleY = canvas.height / rect.height;
+        let x = (clientX - rect.left) * scaleX; let y = (clientY - rect.top) * scaleY;
         ctx.lineWidth = isEraser ? 45 : 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = isEraser ? "white" : "black";
         ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
     }
