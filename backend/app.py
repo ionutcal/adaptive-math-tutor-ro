@@ -123,7 +123,10 @@ with app.app_context():
         print("✅ Mod demo activ: conturi 'elev' / 'profesor' (parola: demo1234)")
 
 cheie_secreta = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=cheie_secreta) if cheie_secreta else None
+# timeout (ms): fara el, un apel care se blocheaza tine cererea HTTP deschisa la infinit
+# si utilizatorul ramane blocat pe "Se verifica...". Cu timeout, dupa 75s primeste o
+# eroare tratata (retry / mesaj prietenos).
+client = genai.Client(api_key=cheie_secreta, http_options={'timeout': 75_000}) if cheie_secreta else None
 
 # Modelul principal și ordinea de fallback dacă Gemini returnează erori transiente (503, 429).
 # Fallback-ul către un model mai vechi păstrează aplicația funcțională în vârf de încărcare,

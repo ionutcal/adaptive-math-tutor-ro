@@ -8,7 +8,7 @@ python-dotenv==1.2.1       # citirea .env
 psycopg2-binary
 
 # --- AI: Gemini + RAG peste manuale ---
-google-genai==1.47.0       # generare exercitii, corectare, chat
+google-genai>=1.47.0       # generare exercitii, corectare, chat
 langchain-google-genai     # embeddings Gemini
 langchain-chroma           # vector store (ChromaDB)
 langchain-community        # PyPDFLoader (doar pentru backend/creeaza_manuale.py)

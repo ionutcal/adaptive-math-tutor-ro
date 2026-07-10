@@ -620,9 +620,32 @@
             h1 { font-size: 26px; }
             h2 { font-size: 20px; }
         }
+        /* --- Overlay de incarcare global --- */
+        #loading-overlay {
+            position: fixed; inset: 0; z-index: 9998;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            background: var(--bg, #f1f5f9);
+        }
+        #loading-overlay.activ { display: flex; }
+        .spinner {
+            width: 52px; height: 52px; border-radius: 50%;
+            border: 5px solid rgba(37, 99, 235, 0.15);
+            border-top-color: var(--primary, #2563eb);
+            animation: spin 0.8s linear infinite;
+        }
+        #loading-overlay p {
+            margin-top: 18px; color: var(--text-muted, #64748b);
+            font-weight: 600; font-size: 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body onload="verificaStatus()">
+    <!-- Overlay afisat in timpul tranzitiilor intre ecrane (in loc de ecran gol) -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Se încarcă...</p>
+    </div>
 
 <div class="container">
     <!-- LANDING SCREEN — primul ecran pentru utilizatorii nelogați -->
@@ -1405,7 +1428,12 @@
             const el = document.getElementById(id);
             if(el) el.style.display = 'none';
         });
-        
+
+        // Cand nu afisam niciun ecran (tranzitie in curs), aratam animatia de incarcare
+        // in loc de un fundal gol. Overlay-ul dispare cand se afiseaza urmatorul ecran.
+        const overlay = document.getElementById('loading-overlay');
+        if (overlay) overlay.classList.toggle('activ', !idEcran);
+
         if(idEcran) {
             const target = document.getElementById(idEcran);
             if(target) target.style.display = 'block';
@@ -2204,6 +2232,18 @@
         if (tTabla) tTabla.style.display = 'none';
     }
 
+    // Fetch cu timeout: intrerupe cererea daca serverul nu raspunde in timp util,
+    // ca butoanele sa nu ramana blocate pe "Se verifica..." la infinit.
+    async function fetchCuTimeout(url, options = {}, timeoutMs = 120000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     async function trimiteSolutie() {
         if(!sursaCurenta) { afiseazaAlerta("Atenție", "Alege metoda prin care vrei să răspunzi (Scriu, Poză sau Tablă) și apoi apasă din nou Verifică.", "⚠️"); return; }
 
@@ -2226,7 +2266,7 @@
         }
 
         try {
-            const r = await fetch('/verifica', {method:'POST', body:fd});
+            const r = await fetchCuTimeout('/verifica', {method:'POST', body:fd}, 120000);
             const d = await r.json();
             
             btn.innerText = "✅ Verifică Răspunsul"; btn.disabled = false;
@@ -2257,7 +2297,11 @@
             if (window.renderMathInElement) { renderMathInElement(fb, { delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}] }); }
         } catch(e) {
             btn.innerText = "✅ Verifică Răspunsul"; btn.disabled = false;
-            afiseazaAlerta("Ne pare rău!", "Răspunsul tău nu a ajuns la server. Verifică conexiunea la internet și apasă din nou pe Verifică.", "🌐");
+            if (e.name === 'AbortError') {
+                afiseazaAlerta("Durează prea mult", "Verificarea a durat neobișnuit de mult și am oprit-o. Serverul poate fi aglomerat — apasă din nou pe Verifică.", "⏳");
+            } else {
+                afiseazaAlerta("Ne pare rău!", "Răspunsul tău nu a ajuns la server. Verifică conexiunea la internet și apasă din nou pe Verifică.", "🌐");
+            }
         }
     }
 
@@ -2564,7 +2608,7 @@
         const divLoad = document.createElement('div'); divLoad.className = 'mesaj-ai'; divLoad.id = 'chat-loading'; divLoad.innerText = 'Gândește... 🤔'; container.appendChild(divLoad); container.scrollTop = container.scrollHeight;
 
         try {
-            const res = await fetch('/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ mesaj: text }) });
+            const res = await fetchCuTimeout('/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ mesaj: text }) }, 90000);
             const data = await res.json(); document.getElementById('chat-loading').remove();
             const divAI = document.createElement('div'); divAI.className = 'mesaj-ai';
             if (data.raspuns) {
