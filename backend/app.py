@@ -199,7 +199,29 @@ try:
         embedding_function=embeddings
     )
 except Exception as e:
-    print(f"⚠️ RAG dezactivat (nu s-a putut initializa baza vectoriala): {e}")
+    print(f"⚠️ RAG dezactivat (nu s-a putut initializa baza vectoriala): {e}", flush=True)
+
+# Daca baza vectoriala exista dar e GOALA (ex. pe serverul de demo, unde manualele nu
+# sunt incluse), dezactivam RAG complet. Altfel, fiecare cautare ar face un apel de
+# embedding catre API care poate ramane suspendat si blocheaza /verifica si /chat.
+try:
+    if vector_db is not None and vector_db._collection.count() == 0:
+        print("ℹ️ Baza vectoriala e goala (fara manuale) — RAG dezactivat, aplicatia functioneaza normal.", flush=True)
+        vector_db = None
+except Exception as e:
+    print(f"⚠️ Nu am putut verifica baza vectoriala, dezactivez RAG preventiv: {e}", flush=True)
+    vector_db = None
+
+def cauta_in_manual(query, clasa, k=2):
+    """Cauta fragmente relevante in manualul clasei elevului.
+
+    Returneaza lista goala instant daca RAG e inactiv (baza vectoriala lipsa sau goala),
+    ca sa nu facem apeluri de embedding care pot bloca cererea.
+    """
+    if vector_db is None:
+        return []
+    return vector_db.similarity_search(query, k=k, filter={"clasa": clasa})
+
 
 MACRO_DICT = {
     'macro_aritmetica': ['adunare_scadere', 'inmultire_impartire', 'ordinea_op', 'unitati_masura', 'probleme_text'],
@@ -715,7 +737,8 @@ def sterge_nota(id_nota):
 # ==========================================
 @app.route('/chat', methods=['POST'])
 def chat():
-    if not client: 
+    print("→ /chat: cerere primită", flush=True)
+    if not client:
         return jsonify({'eroare': 'API Key Lipsă'}), 500
     mesaj_elev = request.json.get('mesaj')
     if not mesaj_elev: 
@@ -745,11 +768,7 @@ def chat():
                 # Combinăm ultimele 3 replici cu noul mesaj pentru o căutare semantică mai bună.
                 ultimele = session['istoric_chat'][-3:]
                 interogare_rag = " ".join(ultimele)
-                docs = vector_db.similarity_search(
-                    interogare_rag,
-                    k=2,
-                    filter={"clasa": clasa_elev}
-                )
+                docs = cauta_in_manual(interogare_rag, clasa_elev)
                 if docs:
                     context_manual = (
                         f"\nINFO DIN MANUALUL DE CLASA A {clasa_elev}-A "
@@ -992,7 +1011,8 @@ def sari_peste_diagnostic():
 
 @app.route('/verifica', methods=['POST'])
 def verifica():
-    if not client: 
+    print("→ /verifica: cerere primită", flush=True)
+    if not client:
         return jsonify({'status': 'eroare', 'mesaj': 'API Key Lipsă'})
     
     ecuatie_text = request.form.get('ecuatie')
@@ -1014,11 +1034,7 @@ def verifica():
                 # Căutăm în baza de date vectorială fragmente relevante
                 # Filtrăm rezultatele pentru a folosi DOAR manualul clasei elevului
                 search_query = f"{tip_exercitiu} {ecuatie_text}"
-                docs = vector_db.similarity_search(
-                    search_query, 
-                    k=2, 
-                    filter={"clasa": clasa_elev}
-                )
+                docs = cauta_in_manual(search_query, clasa_elev)
                 if docs:
                     context_manual = "\nINFO DIN MANUALUL DE CLASA A " + str(clasa_elev) + "-A:\n"
                     context_manual += "\n".join([d.page_content for d in docs])
@@ -1124,7 +1140,7 @@ def verifica_test_batch():
         context_manual = ""
         try:
             search_query = f"{categorie} {ecuatie}"
-            docs = vector_db.similarity_search(search_query, k=2, filter={"clasa": clasa_elev})
+            docs = cauta_in_manual(search_query, clasa_elev)
             if docs:
                 context_manual = "\nINFO DIN MANUALUL DE CLASA A " + str(clasa_elev) + "-A:\n"
                 context_manual += "\n".join([d.page_content for d in docs])
@@ -1228,7 +1244,7 @@ def evalueaza_diagnostic():
         context_manual = ""
         try:
             search_query = f"{categorie} {ecuatie}"
-            docs = vector_db.similarity_search(search_query, k=2, filter={"clasa": clasa_elev})
+            docs = cauta_in_manual(search_query, clasa_elev)
             if docs:
                 context_manual = "\nINFO DIN MANUALUL DE CLASA A " + str(clasa_elev) + "-A:\n"
                 context_manual += "\n".join([d.page_content for d in docs])
