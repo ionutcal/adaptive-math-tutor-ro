@@ -102,7 +102,11 @@ Without PostgreSQL configured, the app automatically falls back to a local SQLit
 
 The repo includes a `render.yaml` blueprint for [Render](https://render.com)'s free tier. Fork the repo, create a new *Blueprint* in Render pointing at it, and set `GEMINI_API_KEY` and `ADMIN_PASSWORD` when prompted. `DEMO_MODE=1` is preconfigured: the instance uses SQLite and seeds demo accounts on boot, so no external database is needed.
 
+## Key contributions
+
+The thesis reframes educational personalization in Systems Engineering vocabulary: the adaptive algorithm is formulated as a closed-loop control system over per-topic mastery scores. Other contributions include RAG grounded in the official Romanian (MEC) textbooks — absent from commercial platforms — automatic knowledge-gap detection that turns passive exercise history into active teacher alerts, and a unified multimodal evaluation flow (text, photo, whiteboard) through a single processing pipeline. Full details in [Documentatie.pdf](Documentatie.pdf) (Romanian).
+
 ## About
 
-Bachelor's thesis project — *Adaptive intelligent tutoring system for mathematics*, 2026.
-Author: Ionuț Călin.
+Bachelor's thesis (Proiect de Diplomă) — Politehnica University of Bucharest, Faculty of Automatic Control and Computers, Systems Engineering, 2026.
+Author: **George-Ionuț Călin**.
