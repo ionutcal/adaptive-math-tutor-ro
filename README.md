@@ -1,10 +1,10 @@
-# Adaptive Math Tutor 🎓
+# Adaptive Math Tutor
 
 An AI-powered adaptive learning platform for mathematics (grades 4–8), built as my Bachelor's thesis project. It generates personalized exercises, grades handwritten and typed solutions with Gemini, tracks each student's progress with an adaptive difficulty loop, and gives teachers a full dashboard of their classes.
 
 The app is in Romanian and aligned with the Romanian national math curriculum.
 
-## 🔗 Live demo
+## Live demo
 
 **Try it here: [adaptive-math-tutor.onrender.com](https://adaptive-math-tutor.onrender.com)** — no account needed:
 

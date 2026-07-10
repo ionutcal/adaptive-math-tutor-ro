@@ -128,10 +128,13 @@ client = genai.Client(api_key=cheie_secreta) if cheie_secreta else None
 # Modelul principal și ordinea de fallback dacă Gemini returnează erori transiente (503, 429).
 # Fallback-ul către un model mai vechi păstrează aplicația funcțională în vârf de încărcare,
 # fără a schimba experiența utilizatorului.
-MODEL_PRINCIPAL = 'gemini-2.5-flash'
-# Ordinea de fallback: cel mai apropiat de modelul principal, apoi varianta lite ca rezervă finală.
-MODELE_FALLBACK = ['gemini-2.5-flash-lite']
+# (iulie 2026: gemini-2.5-flash a fost retras de Google; folosim generatia 3.x stabila)
+MODEL_PRINCIPAL = 'gemini-3.5-flash'
+# Ordinea de fallback: varianta lite stabila ca rezerva finala.
+MODELE_FALLBACK = ['gemini-3.1-flash-lite']
 ERORI_TRANSIENTE = ('503', '429', 'UNAVAILABLE', 'overloaded', 'RESOURCE_EXHAUSTED', 'high demand')
+# Erori care indica un model retras/inexistent: nu re-incercam, trecem direct la fallback.
+ERORI_MODEL_INDISPONIBIL = ('404', 'NOT_FOUND', 'not found', 'no longer available')
 MAX_INCERCARI = 3
 DELAY_RETRY = (0.5, 1.5, 3.0)
 
@@ -139,6 +142,11 @@ def este_eroare_transienta(e):
     """Returnează True dacă excepția pare să fie o problemă temporară a API-ului Gemini."""
     text = str(e)
     return any(marker in text for marker in ERORI_TRANSIENTE)
+
+def este_model_indisponibil(e):
+    """Returnează True dacă eroarea indică un model retras sau inexistent (ex. 404)."""
+    text = str(e)
+    return any(marker in text for marker in ERORI_MODEL_INDISPONIBIL)
 
 def genereaza_cu_retry(contents, model=None):
     """Apelează Gemini cu retry exponențial pe model principal și fallback pe modele alternative.
@@ -159,6 +167,11 @@ def genereaza_cu_retry(contents, model=None):
                 return client.models.generate_content(model=model_curent, contents=contents)
             except Exception as e:
                 ultima_eroare = e
+                if este_model_indisponibil(e):
+                    # Modelul a fost retras (ex. 404) — nu are rost sa re-incercam,
+                    # trecem direct la urmatorul model din lista de fallback.
+                    print(f"❌ Modelul {model_curent} nu mai este disponibil, trec la următorul")
+                    break
                 if not este_eroare_transienta(e):
                     # Eroare reală (autentificare, prompt malformat) — nu mai încercăm.
                     raise
